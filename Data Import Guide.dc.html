@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet data-dc-atomics>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <style>doc-page:not(:defined){visibility:hidden}
+    body { margin:0; }
+    * { box-sizing:border-box; font-family:'Sarabun','Noto Sans Thai',sans-serif; }
+  </style>
+</helmet>
+
+<x-import component-from-global-scope="doc-page" from="./doc-page.js" size="a4" margin="0.9in" hint-size="100%,1200px">
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #5c1a1e; padding-bottom:14px; margin-bottom:18px;">
+    <div>
+      <div style="font-size:11px; letter-spacing:0.08em; color:#8a4a48; font-weight:700; text-transform:uppercase;">Financial BI Dashboard — คู่มือปฏิบัติงาน</div>
+      <h1 style="font-size:26px; color:#2a1416; margin:6px 0 4px;">คู่มือการนำเข้าข้อมูล Excel</h1>
+      <div style="font-size:13px; color:#6b5d55;">ศูนย์การแพทย์ธรรมศาสตร์ · Data Import Guide</div>
+    </div>
+    <div style="text-align:right; font-size:11px; color:#8a7a72; white-space:nowrap;">เวอร์ชัน 1.0<br/>สำหรับผู้ปฏิบัติงานฝ่ายการเงินและบัญชี</div>
+  </div>
+
+  <p style="font-size:13.5px; color:#3a2e29; line-height:1.75;">
+    เอกสารนี้อธิบายโครงสร้างไฟล์ Excel ที่ต้องใช้ในการนำเข้าข้อมูลแต่ละงบ พร้อมคำอธิบายรายคอลัมน์ กฎการตรวจสอบข้อมูล ข้อผิดพลาดที่พบบ่อย และขั้นตอนการนำเข้าอย่างละเอียด ผู้ปฏิบัติงานควรอ่านคู่มือนี้ก่อนกรอกข้อมูลทุกครั้ง เพื่อให้ระบบตรวจสอบและคำนวณผลได้ถูกต้อง 100%
+  </p>
+
+  <div style="background:#fbf2f0; border-radius:8px; padding:14px 16px; margin:16px 0; font-size:12.5px; color:#5c1a1e; line-height:1.7;">
+    <b>ขั้นตอนโดยสรุป:</b> ①ไปที่แท็บ "นำเข้าข้อมูล" ในแดชบอร์ด → ②กดปุ่ม "ดาวน์โหลดเทมเพลต" ของงบที่ต้องการ → ③กรอกข้อมูลแทนแถวตัวอย่าง แล้ว<b>ลบแถวตัวอย่างและข้อความหมายเหตุออกก่อนบันทึก</b> → ④ลากไฟล์ .xlsx กลับไปวางในช่องนำเข้าของงบเดียวกัน → ⑤ตรวจสอบผลการตรวจสอบ (ตรงกัน ✓ / พบข้อผิดพลาด ⚠) และแก้ไขหากมีข้อผิดพลาดตามที่ระบุ แล้วนำเข้าใหม่
+  </div>
+
+  <h2 style="font-size:18px; color:#2a1416; border-left:4px solid #7a1f22; padding-left:10px; margin-top:30px;">1. งบทดลอง (Trial Balance)</h2>
+  <p style="font-size:12.5px; color:#6b5d55; margin-top:4px;">ใช้เมื่อ: ต้องการให้ระบบคำนวณงบแสดงฐานะการเงิน (Total Assets, Total Liabilities, Net Assets, Current Ratio, Debt Ratio) — ต้องมี 1 แถวต่อ 1 บัญชี ต่อ 1 เดือน</p>
+
+  <table style="width:100%; border-collapse:collapse; font-size:11.5px; margin-top:10px;">
+    <thead>
+      <tr style="background:#f7f4f0;">
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:left;">คอลัมน์ (Column)</th>
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">จำเป็น</th>
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:left;">ชนิดข้อมูล</th>
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:left;">คำอธิบาย</th>
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:left;">ตัวอย่าง</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Fiscal Year</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ตัวเลข</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ปีงบประมาณ (พ.ศ. หรือ ค.ศ. ให้ใช้หน่วยเดียวกันทั้งไฟล์)</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">2026</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Fiscal Month</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ตัวเลข 1–12</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">เดือนงบประมาณ</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">3</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Account Code</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ข้อความ</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">รหัสบัญชีตามผังบัญชี — <b>ต้องตั้งคอลัมน์เป็น Text ใน Excel</b> ไม่ให้ตัด 0 นำหน้า</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">111010101</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Account Name</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ข้อความ</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ชื่อบัญชี</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">เงินสด</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Parent Account</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">—</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ข้อความ</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">หมวดบัญชีต้นสังกัด (ใช้เพื่ออ้างอิง ไม่ใช้คำนวณ)</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">สินทรัพย์หมุนเวียน</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Classification</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ข้อความ (ค่าที่กำหนด)</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ต้องเป็นหนึ่งใน 7 ค่านี้เท่านั้น (ตรงตัวพิมพ์ใหญ่/เล็ก): <code>Current Asset</code>, <code>Non-current Asset</code>, <code>Current Liability</code>, <code>Non-current Liability</code>, <code>Equity</code>, <code>Revenue</code>, <code>Expense</code></td><td style="border:1px solid #e2d8ce; padding:6px 8px;">Current Asset</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Debit</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">—</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ตัวเลข</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ยอดเดบิตสะสม ณ สิ้นเดือน (ใส่ 0 ถ้าไม่มี ห้ามเว้นว่างถ้าจะให้ตรวจสอบ Debit = Credit)</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">500000</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Credit</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">—</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ตัวเลข</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ยอดเครดิตสะสม ณ สิ้นเดือน</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">0</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Ending Balance</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ตัวเลข</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ยอดคงเหลือสุทธิ ณ สิ้นเดือน (สินทรัพย์/ค่าใช้จ่าย = บวก, หนี้สิน/ทุน/รายได้ = ลบ ตามหลักบัญชีคู่)</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">500000</td></tr>
+    </tbody>
+  </table>
+
+  <p style="font-size:12px; color:#6b5d55; margin-top:10px;"><b>กฎการตรวจสอบที่ระบบใช้:</b> (1) Debit รวมทั้งไฟล์ ต้องเท่ากับ Credit รวมทั้งไฟล์ (2) Total Assets ต้องเท่ากับ Total Liabilities + Equity — หากไม่ตรงกัน ระบบจะแสดง "ไม่ตรงกัน ⚠" ที่แท็บงบแสดงฐานะการเงินและแท็บตรวจสอบข้อมูลทันที และจะไม่นำผลไปแสดงเป็นตัวเลขสรุปจนกว่าจะแก้ไข</p>
+
+  <h2 style="font-size:18px; color:#2a1416; border-left:4px solid #7a1f22; padding-left:10px; margin-top:34px;">2. งบกำไรขาดทุนรายเดือน (Income Statement — monthly summary)</h2>
+  <p style="font-size:12.5px; color:#6b5d55; margin-top:4px;">ใช้เมื่อ: ต้องการดูแนวโน้มรายได้/ค่าใช้จ่ายรายเดือน และอัตราการเติบโตแบบเทียบเดือนต่อเดือน (MoM) ที่แท็บงบกำไรขาดทุน — 1 แถวต่อ 1 เดือน (ยอดสรุป ไม่ใช่ระดับบัญชี)</p>
+  <table style="width:100%; border-collapse:collapse; font-size:11.5px; margin-top:10px;">
+    <thead>
+      <tr style="background:#f7f4f0;">
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:left;">คอลัมน์</th>
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">จำเป็น</th>
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:left;">คำอธิบาย</th>
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:left;">ตัวอย่าง</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Fiscal Year</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ปีงบประมาณ</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">2026</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Fiscal Month</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">เดือน 1–12</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">1</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Revenue</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">รายได้รวมของเดือนนั้น (บาท)</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">60000000</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Expense</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ค่าใช้จ่ายรวมของเดือนนั้น (บาท)</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">62000000</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Net Income</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">Revenue − Expense (ใส่ค่าลบถ้าขาดทุน)</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">-2000000</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px; color:#6b5d55; margin-top:10px;"><b>หมายเหตุ:</b> ควรมีอย่างน้อย 2 เดือนต่อเนื่องกันเพื่อให้ระบบคำนวณ %MoM ได้ (เดือนแรกจะแสดง "N/A" เสมอเพราะไม่มีเดือนก่อนหน้าให้เทียบ) เรียงแถวจากเดือนเก่าไปใหม่หรือระบบจะจัดเรียงให้เองตาม Fiscal Year/Month</p>
+
+  <h2 style="font-size:18px; color:#2a1416; border-left:4px solid #7a1f22; padding-left:10px; margin-top:34px;">3. งบแสดงฐานะการเงินรายเดือน (Balance Sheet — monthly summary)</h2>
+  <p style="font-size:12.5px; color:#6b5d55; margin-top:4px;">ใช้เมื่อ: ต้องการดูแนวโน้มสินทรัพย์/หนี้สิน/ทุนรายเดือนแบบสรุป (คนละวัตถุประสงค์กับงบทดลอง — งบทดลองใช้คำนวณอัตราส่วน ณ งวดปัจจุบัน ส่วนไฟล์นี้ใช้ทำกราฟแนวโน้มหลายเดือน)</p>
+  <table style="width:100%; border-collapse:collapse; font-size:11.5px; margin-top:10px;">
+    <thead>
+      <tr style="background:#f7f4f0;">
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:left;">คอลัมน์</th>
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">จำเป็น</th>
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:left;">คำอธิบาย</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Fiscal Year / Fiscal Month</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ปี/เดือนงบประมาณของยอดสรุปนี้</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Current Assets</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">สินทรัพย์หมุนเวียนรวม ณ สิ้นเดือน (บาท, ใส่เป็นค่าบวก)</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Non-current Assets</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">สินทรัพย์ไม่หมุนเวียนรวม (บาท)</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Current Liabilities</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">หนี้สินหมุนเวียนรวม (บาท)</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Non-current Liabilities</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">หนี้สินไม่หมุนเวียนรวม (บาท)</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Fund Balance / Equity</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ทุน/ส่วนของทุนรวม (บาท)</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="font-size:18px; color:#2a1416; border-left:4px solid #7a1f22; padding-left:10px; margin-top:34px;">4. งบกระแสเงินสดรายเดือน (Cash Flow — monthly summary)</h2>
+  <table style="width:100%; border-collapse:collapse; font-size:11.5px; margin-top:10px;">
+    <thead>
+      <tr style="background:#f7f4f0;">
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:left;">คอลัมน์</th>
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">จำเป็น</th>
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:left;">คำอธิบาย</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Fiscal Year / Fiscal Month</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ปี/เดือนงบประมาณ</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Operating Activities</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">เงินสดสุทธิจากกิจกรรมดำเนินงาน (ใส่ลบถ้าไหลออก)</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Investing Activities</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">เงินสดสุทธิจากกิจกรรมลงทุน</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Financing Activities</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">เงินสดสุทธิจากกิจกรรมจัดหาเงิน</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Beginning Cash Balance</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">เงินสดยกมาต้นเดือน</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Ending Cash Balance</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">เงินสดคงเหลือสิ้นเดือน (ควร = ต้นเดือน + 3 กิจกรรมรวมกัน)</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="font-size:18px; color:#2a1416; border-left:4px solid #7a1f22; padding-left:10px; margin-top:34px;">5. หมายเหตุประกอบงบการเงิน (Notes to Financial Statements)</h2>
+  <table style="width:100%; border-collapse:collapse; font-size:11.5px; margin-top:10px;">
+    <thead>
+      <tr style="background:#f7f4f0;">
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:left;">คอลัมน์</th>
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">จำเป็น</th>
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:left;">คำอธิบาย</th>
+        <th style="border:1px solid #e2d8ce; padding:6px 8px; text-align:left;">ตัวอย่าง</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Note Number</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">เลขที่หมายเหตุอ้างอิงในงบการเงิน</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">5</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Account Code</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">รหัสบัญชีที่เกี่ยวข้อง</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">112010101</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Description</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">รายละเอียดประกอบ</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ลูกหนี้การค้า - ผู้ป่วยประกันสังคม</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Amount</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">✓</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">จำนวนเงิน (บาท)</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">4200000</td></tr>
+      <tr><td style="border:1px solid #e2d8ce; padding:6px 8px;">Remark</td><td style="border:1px solid #e2d8ce; padding:6px 8px; text-align:center;">—</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">หมายเหตุเพิ่มเติม</td><td style="border:1px solid #e2d8ce; padding:6px 8px;">ค้างชำระไม่เกิน 90 วัน</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="font-size:18px; color:#2a1416; border-left:4px solid #7a1f22; padding-left:10px; margin-top:34px;">ข้อผิดพลาดที่พบบ่อย (Common mistakes)</h2>
+  <ul style="font-size:12.5px; color:#3a2e29; line-height:1.85; padding-left:20px;">
+    <li><b>ลืมลบแถวตัวอย่าง</b> — แถวตัวอย่างในเทมเพลตและแถวหมายเหตุ (ที่ขึ้นต้นด้วย "↑") ต้องลบก่อนบันทึกไฟล์จริง ไม่เช่นนั้นตัวเลขตัวอย่างจะถูกนำไปรวมคำนวณ</li>
+    <li><b>เปลี่ยนชื่อหัวคอลัมน์</b> — ห้ามแก้ไข/แปลชื่อหัวคอลัมน์ในแถวแรก ระบบจับคู่คอลัมน์ตามชื่อภาษาอังกฤษที่ตรงกันทุกตัวอักษรเท่านั้น</li>
+    <li><b>รหัสบัญชีถูกตัดเลข 0 นำหน้า</b> — เกิดจาก Excel จัดคอลัมน์ Account Code เป็นตัวเลขอัตโนมัติ ให้จัดรูปแบบคอลัมน์เป็น "ข้อความ (Text)" ก่อนกรอก</li>
+    <li><b>ใส่สัญลักษณ์สกุลเงินหรือคอมมาในช่องตัวเลข</b> เช่น "฿500,000" หรือ "500,000 บาท" — ระบบจะตีความว่าไม่ใช่ตัวเลขและแจ้งข้อผิดพลาด ให้ใส่ตัวเลขล้วนเท่านั้น</li>
+    <li><b>สะกด Classification ผิดหรือใช้ค่านอกเหนือ 7 ค่าที่กำหนด</b> — ระบบจะไม่นับบัญชีนั้นเข้าหมวดใดเลย ทำให้ยอดสรุปคลาดเคลื่อน</li>
+    <li><b>ใส่วันที่แบบ dd/mm/yyyy ในคอลัมน์ Fiscal Year / Fiscal Month</b> — ให้แยกกรอกเป็นตัวเลขปีและเดือนเท่านั้น (เช่น 2026 และ 3) ไม่ใช่วันที่เต็ม</li>
+    <li><b>นำเข้าไฟล์ที่มีหลายชีต (sheet)</b> — ระบบอ่านข้อมูลจากชีตแรกของไฟล์เท่านั้น ตรวจสอบให้ข้อมูลอยู่ในชีตแรก</li>
+  </ul>
+
+  <h2 style="font-size:18px; color:#2a1416; border-left:4px solid #7a1f22; padding-left:10px; margin-top:34px;">ขั้นตอนการนำเข้าอย่างละเอียด</h2>
+  <ol style="font-size:12.5px; color:#3a2e29; line-height:1.9; padding-left:20px;">
+    <li>เปิดแท็บ <b>"นำเข้าข้อมูล"</b> ในแดชบอร์ด</li>
+    <li>เลือกการ์ดของงบที่ต้องการนำเข้า กดปุ่ม <b>"⬇ ดาวน์โหลดเทมเพลต"</b></li>
+    <li>เปิดไฟล์ .xlsx ที่ดาวน์โหลดมาด้วย Excel กรอกข้อมูลจริงแทนแถวตัวอย่าง</li>
+    <li>ลบแถวตัวอย่างเดิมและแถวหมายเหตุ (แถวที่ขึ้นต้นด้วย "↑") ออกให้หมด</li>
+    <li>ตรวจทานหัวคอลัมน์ว่าไม่ถูกแก้ไข แล้วบันทึกไฟล์เป็น .xlsx</li>
+    <li>ลากไฟล์กลับไปวางในกล่อง "ลากไฟล์ .xlsx มาวางที่นี่..." ของงบเดียวกัน หรือคลิกเพื่อเลือกไฟล์</li>
+    <li>ระบบจะประมวลผลและแสดงผลตรวจสอบทันที — หากพบ <span style="color:#b5453f; font-weight:600;">"พบข้อผิดพลาด ⚠"</span> ให้เปิดดูรายการข้อผิดพลาดที่แจ้ง (ระบุแถวและคอลัมน์ที่มีปัญหา) แก้ไขในไฟล์ Excel แล้วนำเข้าใหม่</li>
+    <li>เมื่อสถานะเป็น <span style="color:#1e7d43; font-weight:600;">"ผ่านการตรวจสอบ ✓"</span> ข้อมูลจะถูกนำไปคำนวณในแท็บที่เกี่ยวข้องโดยอัตโนมัติ (เช่น งบทดลอง → แท็บงบแสดงฐานะการเงิน)</li>
+    <li>หากต้องการแก้ไขหรือแทนที่ข้อมูล ให้กด <b>"ล้างข้อมูล"</b> ที่การ์ดนั้นก่อน แล้วนำเข้าไฟล์ใหม่</li>
+  </ol>
+
+  <div style="margin-top:30px; padding-top:14px; border-top:1px solid #ece3db; font-size:11px; color:#b6a89f; text-align:center;">
+    Financial BI Dashboard — ศูนย์การแพทย์ธรรมศาสตร์ · คู่มือนี้จัดทำเพื่อการปฏิบัติงานภายในเท่านั้น
+  </div>
+
+</x-import>
+
+</x-dc>
+</body>
+</html>

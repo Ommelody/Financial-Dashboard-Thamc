@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet data-dc-atomics>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <style>doc-page:not(:defined){visibility:hidden}
+    body { margin:0; background:#eee; }
+    * { box-sizing:border-box; font-family:'Sarabun','Noto Sans Thai',sans-serif; }
+    @media print { .no-print { display:none !important; } }
+  </style>
+</helmet>
+
+<div class="no-print" style="position:sticky; top:0; z-index:10; display:flex; justify-content:flex-end; gap:10px; padding:12px 24px; background:#2b1416;">
+  <button onClick="{{ onPrint }}" style="padding:10px 18px; border-radius:8px; border:none; background:#e8b4ab; color:#2b1416; font-size:13px; font-weight:700; cursor:pointer;">🖨 พิมพ์ / บันทึกเป็น PDF</button>
+</div>
+
+<x-import component-from-global-scope="doc-page" from="./doc-page.js" size="a4" margin="0.85in" hint-size="100%,1400px">
+
+  <div style="text-align:center; margin-bottom:22px;">
+    <div style="font-size:12px; color:#8a4a48; font-weight:700; letter-spacing:0.05em;">รายงานงบการเงิน (ไม่ผ่านการตรวจสอบใหม่ — อ้างอิงจากกระดาษทำการผู้สอบบัญชี)</div>
+    <h1 style="font-size:22px; color:#2a1416; margin:8px 0 2px;">{{ entityName }}</h1>
+    <div style="font-size:13px; color:#6b5d55;">งบกำไรขาดทุน (Statement of Income)</div>
+    <div style="font-size:12px; color:#8a7a72; margin-top:4px;">{{ periodLine }}</div>
+    <div style="font-size:11.5px; color:#b6a89f;">หน่วย: บาท</div>
+  </div>
+
+  <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
+    <thead>
+      <tr style="border-bottom:2px solid #2a1416;">
+        <th style="text-align:left; padding:6px 4px; color:#2a1416;">รายการ</th>
+        <th style="text-align:center; padding:6px 4px; color:#2a1416; width:60px;">หมายเหตุ</th>
+        <th style="text-align:right; padding:6px 4px; color:#2a1416;">{{ currentLabel }}</th>
+        <th style="text-align:right; padding:6px 4px; color:#2a1416;">{{ priorLabel }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <sc-for list="{{ incomeRows }}" as="row" hint-placeholder-count="9">
+        <tr style="{{ row.rowStyle }}">
+          <td style="padding:6px 4px; color:#2a1416; padding-left:{{ row.indent }}px;">{{ row.label }}</td>
+          <td style="padding:6px 4px; text-align:center; color:#8a7a72; font-family:'IBM Plex Mono',monospace;">{{ row.note }}</td>
+          <td style="padding:6px 4px; text-align:right; font-family:'IBM Plex Mono',monospace;">{{ row.current }}</td>
+          <td style="padding:6px 4px; text-align:right; font-family:'IBM Plex Mono',monospace; color:#5a4d46;">{{ row.prior }}</td>
+        </tr>
+      </sc-for>
+    </tbody>
+  </table>
+
+  <div style="margin-top:24px; font-size:11px; color:#8a7a72; line-height:1.7;">
+    <b>หมายเหตุ:</b> เลขหมายเหตุอ้างอิงถึงตารางประกอบงบการเงินหมายเลขเดียวกันในภาคผนวก "หมายเหตุประกอบงบการเงิน" ท้ายรายงานนี้ และในระบบแดชบอร์ด (แท็บหมายเหตุ/ค้นหาบัญชี)
+  </div>
+
+  <div style="margin-top:40px; display:grid; grid-template-columns:1fr 1fr; gap:40px; font-size:12px; color:#3a2e29;">
+    <div style="text-align:center;">
+      <div style="border-bottom:1px solid #8a7a72; height:40px;"></div>
+      <div style="margin-top:6px;">ผู้จัดทำ</div>
+      <div style="color:#8a7a72; font-size:11px;">ฝ่ายการเงินและบัญชี</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="border-bottom:1px solid #8a7a72; height:40px;"></div>
+      <div style="margin-top:6px;">ผู้สอบทาน</div>
+      <div style="color:#8a7a72; font-size:11px;">{{ preparer }}</div>
+    </div>
+  </div>
+
+  <div style="break-before:page; padding-top:4px;">
+    <div style="text-align:center; margin-bottom:18px;">
+      <h2 style="font-size:18px; color:#2a1416; margin:0;">หมายเหตุประกอบงบการเงิน</h2>
+      <div style="font-size:11.5px; color:#8a7a72;">Notes to the Financial Statements — {{ periodLine }}</div>
+    </div>
+    <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
+      <thead>
+        <tr style="border-bottom:2px solid #2a1416;">
+          <th style="text-align:center; padding:6px 4px; color:#2a1416; width:56px;">หมายเหตุ</th>
+          <th style="text-align:left; padding:6px 4px; color:#2a1416;">รายการ</th>
+          <th style="text-align:right; padding:6px 4px; color:#2a1416;">จำนวนบัญชี</th>
+          <th style="text-align:right; padding:6px 4px; color:#2a1416;">{{ currentLabel }}</th>
+          <th style="text-align:right; padding:6px 4px; color:#2a1416;">{{ priorLabel }}</th>
+          <th style="text-align:center; padding:6px 4px; color:#2a1416;">ตรวจสอบ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <sc-for list="{{ noteRows }}" as="n" hint-placeholder-count="14">
+          <tr style="border-top:1px solid #e2d8ce;">
+            <td style="padding:6px 4px; text-align:center; font-family:'IBM Plex Mono',monospace; color:#8a7a72;">{{ n.key }}</td>
+            <td style="padding:6px 4px; color:#2a1416;">{{ n.title }}</td>
+            <td style="padding:6px 4px; text-align:right; color:#8a7a72;">{{ n.count }}</td>
+            <td style="padding:6px 4px; text-align:right; font-family:'IBM Plex Mono',monospace;">{{ n.current }}</td>
+            <td style="padding:6px 4px; text-align:right; font-family:'IBM Plex Mono',monospace; color:#5a4d46;">{{ n.prior }}</td>
+            <td style="padding:6px 4px; text-align:center;">{{ n.tieOutLabel }}</td>
+          </tr>
+        </sc-for>
+      </tbody>
+    </table>
+
+    <div style="margin-top:20px; padding:14px 16px; background:#f7f4f0; border-radius:6px; font-size:11.5px; color:#6b5d55; line-height:1.7;">
+      <b>ขอบเขตของรายงานนี้:</b> รายงานฉบับนี้ครอบคลุมเฉพาะงบกำไรขาดทุนและหมายเหตุประกอบงบที่มาจากกระดาษทำการที่ผู้สอบบัญชี (Dharmniti Auditing Co., Ltd.) จัดทำและตรวจสอบแล้ว ไฟล์ต้นฉบับไม่มีงบแสดงฐานะการเงินและงบกระแสเงินสดที่มียอดคงเหลือบันทึกไว้ จึงไม่แสดงสองงบนี้ในรายงานฉบับนี้ตามหลักการห้ามประมาณค่าหรือสร้างข้อมูลสมมติ หากมีการนำเข้าข้อมูลงบแสดงฐานะการเงินและงบกระแสเงินสดผ่านแท็บ "นำเข้าข้อมูล" ของแดชบอร์ด ตัวเลขจะปรากฏในหน้าจอแดชบอร์ดแบบสด แต่ยังไม่รวมอยู่ในรายงานฉบับพิมพ์นี้
+    </div>
+  </div>
+
+  <div style="margin-top:24px; padding-top:12px; border-top:1px solid #ece3db; font-size:10.5px; color:#b6a89f; text-align:center;">
+    จัดพิมพ์จาก Financial BI Dashboard เมื่อ {{ generatedAtStr }} · ที่มาข้อมูล: {{ sourceFile }}
+  </div>
+
+</x-import>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+
+class Component extends DCLogic {
+  state = { data: null };
+
+  componentDidMount() {
+    import('./financial-data.js').then((m) => this.setState({ data: m.FINANCIAL_DATA }));
+  }
+
+  fmtBaht(n) {
+    if (n === null || n === undefined) return '—';
+    const neg = n < 0;
+    const s = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return neg ? '(' + s + ')' : s;
+  }
+
+  onPrint() {
+    window.print();
+  }
+
+  renderVals() {
+    const data = this.state.data;
+    const base = {
+      entityName: 'ศูนย์การแพทย์ธรรมศาสตร์',
+      periodLine: '',
+      currentLabel: '', priorLabel: '',
+      incomeRows: [], noteRows: [],
+      preparer: '', sourceFile: '', generatedAtStr: new Date().toLocaleString('th-TH'),
+      onPrint: () => this.onPrint(),
+    };
+    if (!data) return base;
+
+    const w = data.waterfall;
+    const totalExpCur = (w.totalCostOfSales.current || 0) + (w.totalOperatingCosts.current || 0) + (w.depreciation.current || 0);
+    const totalExpPrior = (w.totalCostOfSales.prior || 0) + (w.totalOperatingCosts.prior || 0) + (w.depreciation.prior || 0);
+
+    const row = (label, note, cur, prior, opts) => {
+      opts = opts || {};
+      return {
+        label, note: note || '',
+        current: this.fmtBaht(cur), prior: this.fmtBaht(prior),
+        indent: opts.indent || 0,
+        rowStyle: opts.bold ? 'border-top:1.5px solid #2a1416; font-weight:700;' : 'border-top:1px solid #f0e8e0;',
+      };
+    };
+
+    base.entityName = 'ศูนย์การแพทย์ธรรมศาสตร์ (Thammasat University Hospital Medical Center)';
+    base.periodLine = 'สำหรับงวดสามเดือนสิ้นสุดวันที่ 31 มีนาคม 2569 เปรียบเทียบกับงวดสามเดือนสิ้นสุดวันที่ 31 ธันวาคม 2568';
+    base.currentLabel = '31 มี.ค. 2569';
+    base.priorLabel = '31 ธ.ค. 2568';
+    base.preparer = data.meta.preparer;
+    base.sourceFile = data.meta.sourceFile;
+
+    base.incomeRows = [
+      { label: 'รายได้', note: '', current: '', prior: '', indent: 0, rowStyle: 'border-top:none; font-weight:700; color:#2a1416;' },
+      row('รายได้ค่ารักษาพยาบาล', 'INC', w.medicalRevenue.current, w.medicalRevenue.prior, { indent: 16 }),
+      row('รายได้อื่น', 'INC-0', w.otherIncome.current, w.otherIncome.prior, { indent: 16 }),
+      row('รายได้ดอกเบี้ย', 'INC-0', w.interestIncome.current, w.interestIncome.prior, { indent: 16 }),
+      row('รวมรายได้', '', w.totalTurnover.current, w.totalTurnover.prior, { bold: true }),
+      { label: 'ค่าใช้จ่าย', note: '', current: '', prior: '', indent: 0, rowStyle: 'border-top:1.5px solid #2a1416; font-weight:700; color:#2a1416;' },
+      row('ต้นทุนค่ารักษาพยาบาล', '10', w.totalCostOfSales.current, w.totalCostOfSales.prior, { indent: 16 }),
+      row('ค่าใช้จ่ายในการดำเนินงาน', '50-58', w.totalOperatingCosts.current, w.totalOperatingCosts.prior, { indent: 16 }),
+      row('ค่าเสื่อมราคาและค่าตัดจำหน่าย', '57', w.depreciation.current, w.depreciation.prior, { indent: 16 }),
+      row('รวมค่าใช้จ่าย', '', totalExpCur, totalExpPrior, { bold: true }),
+      row('กำไร(ขาดทุน)สุทธิสำหรับงวด', '', w.profitPeriod.current, w.profitPeriod.prior, { bold: true }),
+    ];
+
+    base.noteRows = Object.entries(data.schedules).map(([key, sch]) => {
+      const v = data.validation.find((vv) => vv.schedule === key) || {};
+      return {
+        key,
+        title: sch.title,
+        count: sch.items.length,
+        current: this.fmtBaht(sch.total ? sch.total.current : null),
+        prior: this.fmtBaht(sch.total ? sch.total.prior : null),
+        tieOutLabel: v.tiesOut ? '✓' : '⚠',
+      };
+    });
+
+    return base;
+  }
+}
+
+</script>
+</body>
+</html>
