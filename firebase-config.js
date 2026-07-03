@@ -68,3 +68,24 @@ export async function clearImportDoc(docId) {
   const ref = doc(db, IMPORTS_COLLECTION, docId);
   await deleteDoc(ref);
 }
+
+// ---- Baseline (seed) data: the audited figures from financial-data.js ----
+// Stored as a single JSON string field to sidestep Firestore's no-nested-array rule.
+export async function saveBaseline(dataObj) {
+  const ref = doc(db, "baseline", "financialData");
+  await setDoc(ref, {
+    json: JSON.stringify(dataObj),
+    updatedAt: new Date(),
+  });
+}
+
+export async function loadBaseline() {
+  const ref = doc(db, "baseline", "financialData");
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return null;
+  const d = snap.data();
+  return {
+    data: d.json ? JSON.parse(d.json) : null,
+    updatedAt: d.updatedAt && d.updatedAt.toDate ? d.updatedAt.toDate() : null,
+  };
+}

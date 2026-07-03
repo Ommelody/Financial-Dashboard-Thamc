@@ -14,8 +14,13 @@
   <style>doc-page:not(:defined){visibility:hidden}
     body { margin:0; }
     * { box-sizing:border-box; font-family:'Sarabun','Noto Sans Thai',sans-serif; }
+    @media print { .no-print { display:none !important; } }
   </style>
 </helmet>
+
+<div class="no-print" style="position:sticky; top:0; z-index:20; display:flex; justify-content:flex-end; gap:10px; padding:12px 24px; background:#2b1416;">
+  <button onClick="{{ onPrint }}" style="padding:10px 18px; border-radius:8px; border:none; background:#e8b4ab; color:#2b1416; font-size:13px; font-weight:700; cursor:pointer;">⬇ ดาวน์โหลด PDF / พิมพ์คู่มือ</button>
+</div>
 
 <x-import component-from-global-scope="doc-page" from="./doc-page.js" size="a4" margin="0.9in" hint-size="100%,1200px">
 
@@ -174,5 +179,12 @@
 </x-import>
 
 </x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return { onPrint: () => window.print() };
+  }
+}
+</script>
 </body>
 </html>

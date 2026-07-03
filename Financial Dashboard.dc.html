@@ -25,9 +25,9 @@
   <!-- SIDEBAR -->
   <div style="{{ layout.sidebarStyle }}">
     <div style="padding:0 20px 20px; border-bottom:1px solid rgba(255,255,255,0.12); margin-bottom:12px;">
-      <div style="font-size:11px; letter-spacing:0.08em; color:#d7a9a3; font-weight:600; text-transform:uppercase;">Financial BI Dashboard</div>
+      <div style="font-size:11px; letter-spacing:0.08em; color:#d7a9a3; font-weight:600; text-transform:uppercase;">Financial Dashboard</div>
       <div style="font-size:16px; font-weight:700; margin-top:6px; line-height:1.35;">ศูนย์การแพทย์ธรรมศาสตร์</div>
-      <div style="font-size:11.5px; color:#c9a9a5; margin-top:2px;">Thammasat University Hospital Medical Center</div>
+      <div style="font-size:11.5px; color:#c9a9a5; margin-top:2px;">Thammasat Advanced Medical Center</div>
     </div>
     <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="6">
       <div onClick="{{ item.onClick }}" style="{{ item.rowStyle }}">
@@ -39,13 +39,13 @@
       </div>
     </sc-for>
     <div style="margin-top:auto; padding:16px 20px 0; border-top:1px solid rgba(255,255,255,0.12);">
-      <div style="font-size:10.5px; color:#c9a9a5; line-height:1.6;">ที่มาข้อมูล: งบการเงิน 1.2.xlsx<br>ผู้จัดทำ: ฝ่ายการเงินและบัญชี THAMC</div>
+      <div style="font-size:10.5px; color:#c9a9a5; line-height:1.6;">ที่มาข้อมูล: งบการเงิน 1.2.xlsx<br>ผู้จัดทำ: ฝ่ายการเงินและบัญชี THAMC<br>ผู้ดูแลระบบ: SAWARiN</div>
     </div>
   </div>
 
   <!-- BOTTOM NAV (mobile) -->
   <sc-if value="{{ layout.bottomNavVisible }}" hint-placeholder-val="{{ false }}">
-    <div style="position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; overflow-x:auto; background:#2b1416; border-top:1px solid rgba(255,255,255,0.12); padding:6px 4px; gap:2px;">
+    <div style="position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; overflow-x:auto; background:{{ layout.sidebarBg }}; border-top:1px solid rgba(255,255,255,0.12); padding:6px 4px; gap:2px;">
       <sc-for list="{{ layout.bottomNavItems }}" as="item" hint-placeholder-count="7">
         <div onClick="{{ item.onClick }}" style="{{ item.wrapStyle }}">
           <span style="{{ item.iconStyle }}"></span>
@@ -69,14 +69,35 @@
           <div style="font-size:12.5px; color:#6b5d55;">ประมวลผลล่าสุด (Last processed)</div>
           <div style="font-size:13px; font-weight:600; color:#2a1416; font-family:'IBM Plex Mono',monospace;">{{ generatedAtStr }}</div>
         </div>
-        <a href="Financial Statement Report.dc.html" target="_blank" style="flex:none; padding:9px 14px; border-radius:8px; background:#5c1a1e; color:#fff; font-size:12.5px; font-weight:600; text-decoration:none; white-space:nowrap;">🖨 พิมพ์รายงานงบการเงิน</a>
+        <a href="Financial Statement Report.dc.html" target="_blank" style="flex:none; padding:9px 14px; border-radius:8px; background:{{ c.primary }}; color:#fff; font-size:12.5px; font-weight:600; text-decoration:none; white-space:nowrap;">🖨 พิมพ์รายงานงบการเงิน</a>
+        <button onClick="{{ onExportFinancials }}" style="flex:none; padding:9px 14px; border-radius:8px; border:1px solid {{ c.primary }}; background:#fff; color:{{ c.primary }}; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap;">⬇ Export Excel งบการเงิน</button>
       </div>
     </div>
 
     <!-- PERIOD BAR -->
-    <div style="display:flex; flex-wrap:wrap; gap:8px 24px; padding:10px 20px; background:#fbf2f0; border-bottom:1px solid #f0dfdb; font-size:12.5px;">
-      <div><span style="color:#8a7a72;">งวดปัจจุบัน (Current):</span> <b style="color:#5c1a1e;">{{ meta.currentPeriod.th }}</b></div>
-      <div><span style="color:#8a7a72;">งวดเปรียบเทียบ (Prior):</span> <b style="color:#5c1a1e;">{{ meta.priorPeriod.th }}</b></div>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; padding:10px 20px; background:{{ c.tint }}; border-bottom:1px solid {{ c.tintBorder }}; font-size:12.5px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px 24px;">
+        <div><span style="color:#8a7a72;">งวดปัจจุบัน (Current):</span> <b style="color:{{ c.primary }};">{{ meta.currentPeriod.th }}</b></div>
+        <div><span style="color:#8a7a72;">งวดเปรียบเทียบ (Prior):</span> <b style="color:{{ c.primary }};">{{ meta.priorPeriod.th }}</b></div>
+      </div>
+      <sc-if value="{{ filters.hasMonthly }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="color:#8a7a72; font-size:11.5px;">🔎 ตัวกรอง:</span>
+          <select value="{{ filters.year }}" onChange="{{ filters.onYear }}" style="padding:5px 8px; border:1px solid {{ c.tintBorder }}; border-radius:6px; font-size:12px; background:#fff; color:#3a2e29;">
+            <sc-for list="{{ filters.yearOptions }}" as="opt" hint-placeholder-count="2">
+              <option value="{{ opt.value }}">{{ opt.label }}</option>
+            </sc-for>
+          </select>
+          <select value="{{ filters.month }}" onChange="{{ filters.onMonth }}" style="padding:5px 8px; border:1px solid {{ c.tintBorder }}; border-radius:6px; font-size:12px; background:#fff; color:#3a2e29;">
+            <sc-for list="{{ filters.monthOptions }}" as="opt" hint-placeholder-count="3">
+              <option value="{{ opt.value }}">{{ opt.label }}</option>
+            </sc-for>
+          </select>
+          <sc-if value="{{ filters.isActive }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ filters.onReset }}" style="padding:5px 10px; border:none; border-radius:6px; background:{{ c.tintBorder }}; color:{{ c.primary }}; font-size:11.5px; font-weight:600; cursor:pointer;">ล้างตัวกรอง</button>
+          </sc-if>
+        </div>
+      </sc-if>
     </div>
 
     <div style="{{ layout.contentPadStyle }}">
@@ -90,12 +111,12 @@
         <!-- ============ EXECUTIVE TAB ============ -->
         <sc-if value="{{ isExec }}" hint-placeholder-val="{{ true }}">
           <div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:24px;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:{{ gridGap }}; margin-bottom:24px;">
               <sc-for list="{{ kpiCards }}" as="kpi" hint-placeholder-count="4">
-                <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:18px 18px 16px; min-width:0;">
+                <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:{{ kpiPad }}; min-width:0;">
                   <div style="font-size:12px; color:#8a7a72; font-weight:600;">{{ kpi.labelTh }}</div>
                   <div style="font-size:10.5px; color:#b6a89f; margin-bottom:10px;">{{ kpi.labelEn }}</div>
-                  <div style="font-size:24px; font-weight:700; color:#2a1416;">{{ kpi.valueStr }}</div>
+                  <div style="font-size:{{ kpiValueSize }}; font-weight:700; color:#2a1416;">{{ kpi.valueStr }}</div>
                   <div style="display:flex; align-items:center; gap:6px; margin-top:6px;">
                     <span style="{{ kpi.badgeStyle }}">{{ kpi.changeStr }}</span>
                     <span style="font-size:11px; color:#a99a91;">vs งวดก่อน</span>
@@ -110,6 +131,55 @@
                 </div>
               </sc-for>
             </div>
+
+            <sc-if value="{{ revExp }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:20px; margin-bottom:24px; overflow-x:auto;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+                  <div>
+                    <div style="font-size:14px; font-weight:700; color:#2a1416;">ความสัมพันธ์ระหว่างรายได้กับค่าใช้จ่าย</div>
+                    <div style="font-size:11px; color:#b6a89f; margin-bottom:6px;">Revenue vs Expense · เปรียบเทียบงวดปัจจุบัน vs งวดก่อน</div>
+                  </div>
+                  <button onClick="{{ exportRevExp }}" style="flex:none; padding:6px 12px; border-radius:7px; border:1px solid #e2d8ce; background:#fff; color:{{ c.primary }}; font-size:11.5px; font-weight:600; cursor:pointer; white-space:nowrap;">⬇ Excel</button>
+                </div>
+                <div style="display:flex; gap:18px; margin:6px 0 12px; font-size:11.5px; flex-wrap:wrap;">
+                  <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;"><span style="width:11px; height:11px; border-radius:2px; background:{{ revExp.revColor }};"></span>รายได้รวม</div>
+                  <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;"><span style="width:11px; height:11px; border-radius:2px; background:#b6a89f;"></span>ค่าใช้จ่ายรวม</div>
+                </div>
+                <div style="display:flex; gap:24px; flex-wrap:wrap; align-items:center;">
+                  <div style="position:relative; width:520px; flex:none;">
+                    <svg viewBox="0 0 520 230" style="width:520px; height:230px; display:block;">
+                      <sc-for list="{{ revExp.bars }}" as="b" hint-placeholder-count="4">
+                        <rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" fill="{{ b.color }}" rx="2"></rect>
+                      </sc-for>
+                    </svg>
+                    <sc-for list="{{ revExp.bars }}" as="b" hint-placeholder-count="4">
+                      <div style="{{ b.valueLabelStyle }}">{{ b.valueStr }}</div>
+                    </sc-for>
+                    <sc-for list="{{ revExp.groupLabels }}" as="g" hint-placeholder-count="2">
+                      <div style="{{ g.labelStyle }}">{{ g.label }}</div>
+                    </sc-for>
+                  </div>
+                  <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:{{ c.tint }}; border-radius:8px;">
+                      <span style="font-size:12px; color:#3a2e29;">อัตราค่าใช้จ่ายต่อรายได้ (งวดปัจจุบัน)</span>
+                      <span style="font-size:15px; font-weight:700; color:{{ c.primary }}; font-family:'IBM Plex Mono',monospace;">{{ revExp.expRatioCurStr }}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:#f7f4f0; border-radius:8px;">
+                      <span style="font-size:12px; color:#8a7a72;">อัตราค่าใช้จ่ายต่อรายได้ (งวดก่อน)</span>
+                      <span style="font-size:14px; font-weight:600; color:#8a7a72; font-family:'IBM Plex Mono',monospace;">{{ revExp.expRatioPriorStr }}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:#f7f4f0; border-radius:8px;">
+                      <span style="font-size:12px; color:#3a2e29;">อัตรากำไรสุทธิ (ปัจจุบัน / ก่อน)</span>
+                      <span style="font-size:13.5px; font-weight:600; color:#2a1416; font-family:'IBM Plex Mono',monospace;">{{ revExp.marginCurStr }} / {{ revExp.marginPriorStr }}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:#f7f4f0; border-radius:8px;">
+                      <span style="font-size:12px; color:#3a2e29;">กำไร(ขาดทุน)สุทธิ (ปัจจุบัน / ก่อน)</span>
+                      <span style="font-size:13.5px; font-weight:600; color:#2a1416; font-family:'IBM Plex Mono',monospace;">{{ revExp.netCurStr }} / {{ revExp.netPriorStr }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
 
             <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:24px;">
               <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:20px;">
@@ -132,7 +202,7 @@
                     <span style="font-size:12px; color:#b6a89f; font-style:italic;">{{ r.value }}</span>
                   </div>
                 </sc-for>
-                <div style="margin-top:12px; padding:10px 12px; background:#fbf2f0; border-radius:8px; font-size:11.5px; color:#8a4a48; line-height:1.5;">
+                <div style="margin-top:12px; padding:10px 12px; background:{{ c.tint }}; border-radius:8px; font-size:11.5px; color:#8a4a48; line-height:1.5;">
                   ⚠ ไม่มีข้อมูลงบแสดงฐานะการเงิน (Balance Sheet) ในไฟล์ต้นฉบับ จึงไม่สามารถคำนวณอัตราส่วนเหล่านี้ได้ — ดูรายละเอียดที่แท็บ "ตรวจสอบข้อมูล"
                 </div>
               </div>
@@ -164,7 +234,7 @@
                             <span style="{{ l.dotStyle }}"></span>
                             <span style="color:#3a2e29; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ l.name }}</span>
                           </div>
-                          <span style="font-weight:600; color:#5c1a1e; flex:none;">{{ l.pctStr }}</span>
+                          <span style="font-weight:600; color:{{ c.primary }}; flex:none;">{{ l.pctStr }}</span>
                         </div>
                       </sc-for>
                     </div>
@@ -206,13 +276,16 @@
 
             <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px;">
               <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:20px; min-width:0;">
-                <div style="font-size:14px; font-weight:700; color:#2a1416;">โครงสร้างรายได้ค่ารักษาพยาบาล</div>
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                  <div style="font-size:14px; font-weight:700; color:#2a1416;">โครงสร้างรายได้ค่ารักษาพยาบาล</div>
+                  <button onClick="{{ exportRevBreak }}" style="flex:none; padding:5px 11px; border-radius:7px; border:1px solid #e2d8ce; background:#fff; color:{{ c.primary }}; font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap;">⬇ Excel</button>
+                </div>
                 <div style="font-size:11px; color:#b6a89f; margin-bottom:14px;">Medical revenue breakdown — click a bar to drill into schedule INC</div>
                 <sc-for list="{{ revBars }}" as="b" hint-placeholder-count="7">
                   <div onClick="{{ b.onClick }}" style="cursor:pointer; padding:8px 0; border-top:1px solid #f2ebe4;">
                     <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px;">
                       <span style="color:#3a2e29;">{{ b.name }}</span>
-                      <span style="font-family:'IBM Plex Mono',monospace; color:#5c1a1e; font-weight:600;">{{ b.valueStr }}</span>
+                      <span style="font-family:'IBM Plex Mono',monospace; color:{{ c.primary }}; font-weight:600;">{{ b.valueStr }}</span>
                     </div>
                     <div style="background:#f2ebe4; border-radius:5px; height:9px; overflow:hidden;">
                       <div style="{{ b.barStyle }}"></div>
@@ -222,7 +295,10 @@
               </div>
 
               <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:20px;">
-                <div style="font-size:14px; font-weight:700; color:#2a1416;">โครงสร้างค่าใช้จ่ายรวม</div>
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                  <div style="font-size:14px; font-weight:700; color:#2a1416;">โครงสร้างค่าใช้จ่ายรวม</div>
+                  <button onClick="{{ exportExpBreak }}" style="flex:none; padding:5px 11px; border-radius:7px; border:1px solid #e2d8ce; background:#fff; color:{{ c.primary }}; font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap;">⬇ Excel</button>
+                </div>
                 <div style="font-size:11px; color:#b6a89f; margin-bottom:14px;">Total expense composition — click a bar to drill into its note/schedule</div>
                 <sc-for list="{{ expBars }}" as="b" hint-placeholder-count="9">
                   <div onClick="{{ b.onClick }}" style="cursor:pointer; padding:8px 0; border-top:1px solid #f2ebe4;">
@@ -244,22 +320,25 @@
 
               <sc-if value="{{ !monthlyTrend.hasData }}" hint-placeholder-val="{{ true }}">
                 <div style="padding:28px; text-align:center; background:#f7f4f0; border-radius:8px; color:#8a7a72; font-size:13px;">
-                  ยังไม่มีข้อมูลรายเดือน — <a href="javascript:void(0)" onClick="{{ goToImport }}" style="color:#5c1a1e; font-weight:600;">ไปที่แท็บนำเข้าข้อมูล</a> แล้วอัปโหลดเทมเพลตงบกำไรขาดทุนรายเดือน
+                  ยังไม่มีข้อมูลรายเดือน — <a href="javascript:void(0)" onClick="{{ goToImport }}" style="color:{{ c.primary }}; font-weight:600;">ไปที่แท็บนำเข้าข้อมูล</a> แล้วอัปโหลดเทมเพลตงบกำไรขาดทุนรายเดือน
                 </div>
               </sc-if>
 
               <sc-if value="{{ monthlyTrend.hasData }}" hint-placeholder-val="{{ false }}">
                 <div>
+                  <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+                    <button onClick="{{ exportMonthly }}" style="padding:5px 11px; border-radius:7px; border:1px solid #e2d8ce; background:#fff; color:{{ c.primary }}; font-size:11px; font-weight:600; cursor:pointer;">⬇ Excel</button>
+                  </div>
                   <div style="display:flex; gap:16px; margin-bottom:8px; font-size:11.5px;">
-                    <div style="display:flex; align-items:center; gap:6px;"><span style="width:10px; height:10px; border-radius:2px; background:#7a1f22;"></span>รายได้ (Revenue)</div>
+                    <div style="display:flex; align-items:center; gap:6px;"><span style="width:10px; height:10px; border-radius:2px; background:{{ c.mid }};"></span>รายได้ (Revenue)</div>
                     <div style="display:flex; align-items:center; gap:6px;"><span style="width:10px; height:10px; border-radius:2px; background:#b6a89f;"></span>ค่าใช้จ่าย (Expense)</div>
                   </div>
                   <svg viewBox="0 0 760 200" style="width:100%; height:200px;">
-                    <polyline points="{{ monthlyTrend.revenuePts }}" fill="none" stroke="#7a1f22" stroke-width="2.5"></polyline>
+                    <polyline points="{{ monthlyTrend.revenuePts }}" fill="none" stroke="{{ c.mid }}" stroke-width="2.5"></polyline>
                     <polyline points="{{ monthlyTrend.expensePts }}" fill="none" stroke="#b6a89f" stroke-width="2.5"></polyline>
                     <sc-for list="{{ monthlyTrend.dots }}" as="d" hint-placeholder-count="6">
                       <g>
-                        <circle cx="{{ d.rx }}" cy="{{ d.ry }}" r="3.5" fill="#7a1f22"></circle>
+                        <circle cx="{{ d.rx }}" cy="{{ d.ry }}" r="3.5" fill="{{ c.mid }}"></circle>
                         <circle cx="{{ d.ex }}" cy="{{ d.ey }}" r="3.5" fill="#b6a89f"></circle>
                       </g>
                     </sc-for>
@@ -398,28 +477,194 @@
                     </div>
                   </div>
                 </div>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:16px;">
+                  <div style="background:#fff; border:1px solid #ece3db; border-radius:12px; padding:20px; min-width:0;">
+                    <div style="font-size:13.5px; font-weight:700; color:#2a1416;">{{ bsFromTB.assetDonut.titleTh }}</div>
+                    <div style="font-size:11px; color:#b6a89f; margin-bottom:16px;">{{ bsFromTB.assetDonut.titleEn }}</div>
+                    <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+                      <div style="position:relative; width:148px; height:148px; flex:none;">
+                        <svg width="148" height="148" viewBox="0 0 150 150">
+                          <g transform="rotate(-90 75 75)">
+                            <sc-for list="{{ bsFromTB.assetDonut.slices }}" as="s" hint-placeholder-count="2">
+                              <circle cx="75" cy="75" r="60" fill="none" stroke="{{ s.color }}" stroke-width="22" stroke-dasharray="{{ s.dasharray }}" stroke-dashoffset="{{ s.dashoffset }}"></circle>
+                            </sc-for>
+                          </g>
+                        </svg>
+                        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                          <div style="font-size:19px; font-weight:700; color:#2a1416;">{{ bsFromTB.assetDonut.centerValue }}</div>
+                          <div style="font-size:10px; color:#b6a89f;">{{ bsFromTB.assetDonut.centerUnit }}</div>
+                        </div>
+                      </div>
+                      <div style="width:100%; display:flex; flex-direction:column; gap:7px;">
+                        <sc-for list="{{ bsFromTB.assetDonut.legend }}" as="l" hint-placeholder-count="2">
+                          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px;">
+                            <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                              <span style="{{ l.dotStyle }}"></span>
+                              <span style="color:#3a2e29; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ l.name }}</span>
+                            </div>
+                            <span style="font-weight:600; color:{{ c.primary }}; flex:none;">{{ l.pctStr }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </div>
+                  <div style="background:#fff; border:1px solid #ece3db; border-radius:12px; padding:20px; min-width:0;">
+                    <div style="font-size:13.5px; font-weight:700; color:#2a1416;">{{ bsFromTB.liabDonut.titleTh }}</div>
+                    <div style="font-size:11px; color:#b6a89f; margin-bottom:16px;">{{ bsFromTB.liabDonut.titleEn }}</div>
+                    <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+                      <div style="position:relative; width:148px; height:148px; flex:none;">
+                        <svg width="148" height="148" viewBox="0 0 150 150">
+                          <g transform="rotate(-90 75 75)">
+                            <sc-for list="{{ bsFromTB.liabDonut.slices }}" as="s" hint-placeholder-count="3">
+                              <circle cx="75" cy="75" r="60" fill="none" stroke="{{ s.color }}" stroke-width="22" stroke-dasharray="{{ s.dasharray }}" stroke-dashoffset="{{ s.dashoffset }}"></circle>
+                            </sc-for>
+                          </g>
+                        </svg>
+                        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                          <div style="font-size:19px; font-weight:700; color:#2a1416;">{{ bsFromTB.liabDonut.centerValue }}</div>
+                          <div style="font-size:10px; color:#b6a89f;">{{ bsFromTB.liabDonut.centerUnit }}</div>
+                        </div>
+                      </div>
+                      <div style="width:100%; display:flex; flex-direction:column; gap:7px;">
+                        <sc-for list="{{ bsFromTB.liabDonut.legend }}" as="l" hint-placeholder-count="3">
+                          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px;">
+                            <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                              <span style="{{ l.dotStyle }}"></span>
+                              <span style="color:#3a2e29; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ l.name }}</span>
+                            </div>
+                            <span style="font-weight:600; color:{{ c.primary }}; flex:none;">{{ l.pctStr }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </sc-if>
           </div>
         </sc-if>
 
-        <!-- ============ CASH FLOW (NO DATA) ============ -->
+        <!-- ============ CASH FLOW TAB ============ -->
         <sc-if value="{{ isCashflow }}" hint-placeholder-val="{{ false }}">
-          <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:40px;">
-            <div style="font-size:15px; font-weight:700; color:#2a1416;">ไม่มีข้อมูลงบกระแสเงินสดในไฟล์ต้นฉบับ</div>
-            <div style="font-size:12.5px; color:#8a7a72; margin-top:4px; margin-bottom:20px;">No Statement of Cash Flows found in the source workbook</div>
-            <div style="font-size:13px; color:#3a2e29; line-height:1.7; max-width:680px;">
-              ไฟล์ "งบการเงิน 1.2.xlsx" ไม่มีชีตงบกระแสเงินสด (Cash Flow Statement) จึงไม่สามารถแสดง Operating / Investing / Financing Activities หรือ Waterfall Chart ของกระแสเงินสดได้
-            </div>
-            <div style="margin-top:22px; padding:16px 18px; background:#f7f4f0; border-radius:8px; font-size:12.5px; color:#6b5d55;">
-              <b>ต้องการข้อมูลเพิ่มเติม:</b> รายละเอียดกระแสเงินสดจากการดำเนินงาน การลงทุน และการจัดหาเงิน พร้อมยอดเงินสดต้นงวด/ปลายงวด
-            </div>
+          <div>
+            <sc-if value="{{ !cfData.hasData }}" hint-placeholder-val="{{ true }}">
+              <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:40px;">
+                <div style="font-size:15px; font-weight:700; color:#2a1416;">ยังไม่มีข้อมูลงบกระแสเงินสด</div>
+                <div style="font-size:12.5px; color:#8a7a72; margin-top:4px; margin-bottom:20px;">No cash flow data yet — source workbook has none</div>
+                <div style="font-size:13px; color:#3a2e29; line-height:1.7; max-width:680px;">
+                  ไฟล์ต้นฉบับ "งบการเงิน 1.2.xlsx" ไม่มีงบกระแสเงินสด นำเข้าข้อมูลได้ที่แท็บ <b>"นำเข้าข้อมูล"</b> โดยใช้เทมเพลตงบกระแสเงินสด แล้วระบบจะแสดง Waterfall Chart, แนวโน้มเงินสด และกระแสเงินสดจากการดำเนินงาน/ลงทุน/จัดหาเงินโดยอัตโนมัติ
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ cfData.hasData }}" hint-placeholder-val="{{ false }}">
+              <div>
+                <div style="padding:10px 14px; background:#e5f3ea; border-radius:8px; font-size:12px; color:#1e7d43; margin-bottom:18px;">
+                  ✓ คำนวณจากงบกระแสเงินสดที่นำเข้า (แท็บ "นำเข้าข้อมูล") — งวดล่าสุด: {{ cfData.latestLabel }}
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:20px;">
+                  <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:18px; min-width:0;">
+                    <div style="font-size:12px; color:#8a7a72; font-weight:600;">กิจกรรมดำเนินงาน (Operating)</div>
+                    <div style="font-size:20px; font-weight:700; margin-top:8px; {{ cfData.opColor }}">{{ cfData.opStr }}</div>
+                  </div>
+                  <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:18px; min-width:0;">
+                    <div style="font-size:12px; color:#8a7a72; font-weight:600;">กิจกรรมลงทุน (Investing)</div>
+                    <div style="font-size:20px; font-weight:700; margin-top:8px; {{ cfData.invColor }}">{{ cfData.invStr }}</div>
+                  </div>
+                  <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:18px; min-width:0;">
+                    <div style="font-size:12px; color:#8a7a72; font-weight:600;">กิจกรรมจัดหาเงิน (Financing)</div>
+                    <div style="font-size:20px; font-weight:700; margin-top:8px; {{ cfData.finColor }}">{{ cfData.finStr }}</div>
+                  </div>
+                  <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:18px; min-width:0;">
+                    <div style="font-size:12px; color:#8a7a72; font-weight:600;">เงินสดคงเหลือปลายงวด (Ending Cash)</div>
+                    <div style="font-size:20px; font-weight:700; color:#2a1416; margin-top:8px;">{{ cfData.endStr }}</div>
+                  </div>
+                </div>
+
+                <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:20px; margin-bottom:16px; overflow-x:auto;">
+                  <div style="font-size:14px; font-weight:700; color:#2a1416; margin-bottom:2px;">Waterfall Chart — กระแสเงินสด งวด {{ cfData.latestLabel }}</div>
+                  <div style="font-size:11px; color:#b6a89f; margin-bottom:10px;">เงินสดต้นงวด → ดำเนินงาน → ลงทุน → จัดหาเงิน → เงินสดปลายงวด</div>
+                  <div style="position:relative; width:720px; min-width:720px;">
+                    <svg width="720" height="240" viewBox="0 0 720 240" style="display:block; width:720px; height:240px;">
+                      <sc-for list="{{ cfData.waterfallBars }}" as="b" hint-placeholder-count="5">
+                        <rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" fill="{{ b.color }}" rx="2"></rect>
+                      </sc-for>
+                    </svg>
+                    <sc-for list="{{ cfData.waterfallBars }}" as="b" hint-placeholder-count="5">
+                      <div style="{{ b.valueLabelStyle }}">{{ b.valueStr }}</div>
+                      <div style="{{ b.catLabelStyle }}">{{ b.label }}</div>
+                    </sc-for>
+                  </div>
+                </div>
+
+                <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:20px; overflow-x:auto;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+                    <div style="font-size:14px; font-weight:700; color:#2a1416;">แนวโน้มกระแสเงินสดรายเดือน (หน่วย: บาท)</div>
+                    <button onClick="{{ exportCashflow }}" style="flex:none; padding:5px 11px; border-radius:7px; border:1px solid #e2d8ce; background:#fff; color:{{ c.primary }}; font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap;">⬇ Excel</button>
+                  </div>
+                  <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
+                    <thead>
+                      <tr style="border-bottom:2px solid #ece3db;">
+                        <th style="text-align:left; padding:7px 6px; color:#8a7a72;">เดือน</th>
+                        <th style="text-align:right; padding:7px 6px; color:#8a7a72;">เงินสดต้นงวด</th>
+                        <th style="text-align:right; padding:7px 6px; color:#8a7a72;">ดำเนินงาน</th>
+                        <th style="text-align:right; padding:7px 6px; color:#8a7a72;">ลงทุน</th>
+                        <th style="text-align:right; padding:7px 6px; color:#8a7a72;">จัดหาเงิน</th>
+                        <th style="text-align:right; padding:7px 6px; color:#8a7a72;">เงินสดปลายงวด</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <sc-for list="{{ cfData.monthly }}" as="r" hint-placeholder-count="3">
+                        <tr style="border-top:1px solid #f2ebe4;">
+                          <td style="padding:7px 6px; color:#3a2e29; font-weight:600;">{{ r.label }}</td>
+                          <td style="padding:7px 6px; text-align:right; font-family:'IBM Plex Mono',monospace; color:#7a6a62;">{{ r.begin }}</td>
+                          <td style="padding:7px 6px; text-align:right; font-family:'IBM Plex Mono',monospace;">{{ r.op }}</td>
+                          <td style="padding:7px 6px; text-align:right; font-family:'IBM Plex Mono',monospace;">{{ r.inv }}</td>
+                          <td style="padding:7px 6px; text-align:right; font-family:'IBM Plex Mono',monospace;">{{ r.fin }}</td>
+                          <td style="padding:7px 6px; text-align:right; font-family:'IBM Plex Mono',monospace; color:#2a1416; font-weight:600;">{{ r.end }}</td>
+                        </tr>
+                      </sc-for>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </sc-if>
           </div>
         </sc-if>
 
         <!-- ============ NOTES / ACCOUNT INQUIRY TAB ============ -->
         <sc-if value="{{ isNotes }}" hint-placeholder-val="{{ false }}">
           <div>
+            <sc-if value="{{ importedNotes.length }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:20px; margin-bottom:18px; overflow-x:auto;">
+                <div style="font-size:14px; font-weight:700; color:#2a1416; margin-bottom:2px;">หมายเหตุประกอบงบที่นำเข้า (Imported Notes)</div>
+                <div style="font-size:11px; color:#b6a89f; margin-bottom:12px;">จากแท็บ "นำเข้าข้อมูล" · {{ importedNotes.length }} รายการ</div>
+                <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
+                  <thead>
+                    <tr style="border-bottom:2px solid #ece3db;">
+                      <th style="text-align:center; padding:6px; color:#8a7a72; width:56px;">หมายเหตุ</th>
+                      <th style="text-align:left; padding:6px; color:#8a7a72;">รหัสบัญชี</th>
+                      <th style="text-align:left; padding:6px; color:#8a7a72;">รายละเอียด</th>
+                      <th style="text-align:right; padding:6px; color:#8a7a72;">จำนวนเงิน</th>
+                      <th style="text-align:left; padding:6px; color:#8a7a72;">หมายเหตุเพิ่มเติม</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <sc-for list="{{ importedNotes }}" as="nt" hint-placeholder-count="4">
+                      <tr style="border-top:1px solid #f2ebe4;">
+                        <td style="padding:7px 6px; text-align:center; font-family:'IBM Plex Mono',monospace; color:{{ c.primary }}; font-weight:600;">{{ nt.noteNumber }}</td>
+                        <td style="padding:7px 6px; font-family:'IBM Plex Mono',monospace; color:#8a7a72;">{{ nt.accCode }}</td>
+                        <td style="padding:7px 6px; color:#3a2e29;">{{ nt.description }}</td>
+                        <td style="padding:7px 6px; text-align:right; font-family:'IBM Plex Mono',monospace;">{{ nt.amount }}</td>
+                        <td style="padding:7px 6px; color:#8a7a72;">{{ nt.remark }}</td>
+                      </tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+              </div>
+            </sc-if>
+
             <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:16px 20px; margin-bottom:18px;">
               <input value="{{ search }}" onInput="{{ onSearchInput }}" placeholder="ค้นหารหัสบัญชี หรือ ชื่อบัญชี... (search account code or name)" style="width:100%; padding:11px 14px; border:1px solid #e2d8ce; border-radius:8px; font-size:13.5px; outline:none;">
             </div>
@@ -440,7 +685,7 @@
                   <tbody>
                     <sc-for list="{{ searchResults }}" as="it" hint-placeholder-count="8">
                       <tr style="border-top:1px solid #f2ebe4;">
-                        <td style="padding:7px 6px; color:#5c1a1e; font-weight:600;">{{ it.scheduleTitle }}</td>
+                        <td style="padding:7px 6px; color:{{ c.primary }}; font-weight:600;">{{ it.scheduleTitle }}</td>
                         <td style="padding:7px 6px; font-family:'IBM Plex Mono',monospace; color:#8a7a72;">{{ it.accCode }}</td>
                         <td style="padding:7px 6px; color:#3a2e29;">{{ it.accName }}</td>
                         <td style="padding:7px 6px; text-align:right; font-family:'IBM Plex Mono',monospace;">{{ it.current }}</td>
@@ -509,10 +754,16 @@
               <div style="font-size:12.5px; color:#3a2e29; line-height:1.6; max-width:640px;">
                 นำเข้าไฟล์ Excel ตามเทมเพลตด้านล่างเพื่อเติมข้อมูลรายเดือน งบแสดงฐานะการเงิน งบกระแสเงินสด และหมายเหตุประกอบงบที่ยังขาดอยู่ ระบบจะตรวจสอบโครงสร้างคอลัมน์และชนิดข้อมูลก่อนนำเข้าเสมอ — ข้อมูลที่ไม่ผ่านการตรวจสอบจะไม่ถูกนำไปคำนวณ
               </div>
-              <a href="Data Import Guide.dc.html" target="_blank" style="flex:none; padding:10px 16px; border-radius:8px; background:#5c1a1e; color:#fff; font-size:12.5px; font-weight:600; text-decoration:none; white-space:nowrap;">📖 เปิดคู่มือการนำเข้าข้อมูล</a>
+              <a href="Data Import Guide.dc.html" target="_blank" style="flex:none; padding:10px 16px; border-radius:8px; background:{{ c.primary }}; color:#fff; font-size:12.5px; font-weight:600; text-decoration:none; white-space:nowrap;">📖 เปิดคู่มือการนำเข้าข้อมูล</a>
             </div>
 
-            <div><span style="{{ cloudBadge.style }}">{{ cloudBadge.text }}</span></div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+              <span style="{{ cloudBadge.style }}">{{ cloudBadge.text }}</span>
+              <button onClick="{{ onUploadBaseline }}" style="{{ seedBtn.style }}">{{ seedBtn.label }}</button>
+            </div>
+            <sc-if value="{{ seedBtn.note }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:11.5px; color:#6b5d55; margin-top:-6px;">{{ seedBtn.note }}</div>
+            </sc-if>
 
             <sc-for list="{{ importCards }}" as="card" hint-placeholder-count="5">
               <div style="background:#fff; border:1px solid #ece3db; border-radius:10px; padding:20px;">
@@ -527,14 +778,14 @@
                     </div>
                   </div>
                   <div style="display:flex; gap:8px; flex:none;">
-                    <button onClick="{{ card.onDownload }}" style="padding:9px 14px; border-radius:8px; border:1px solid #e2d8ce; background:#fff; color:#5c1a1e; font-size:12.5px; font-weight:600; cursor:pointer;">⬇ ดาวน์โหลดเทมเพลต</button>
+                    <button onClick="{{ card.onDownload }}" style="padding:9px 14px; border-radius:8px; border:1px solid #e2d8ce; background:#fff; color:{{ c.primary }}; font-size:12.5px; font-weight:600; cursor:pointer;">⬇ ดาวน์โหลดเทมเพลต</button>
                   </div>
                 </div>
 
                 <div onDrop="{{ card.onDrop }}" onDragOver="{{ card.onDragOver }}" style="margin-top:14px; border:2px dashed #e2d8ce; border-radius:10px; padding:20px; text-align:center; background:#fbf9f6;">
                   <label style="cursor:pointer; display:block;">
                     <div style="font-size:12.5px; color:#8a7a72;">ลากไฟล์ .xlsx มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
-                    <input type="file" accept=".xlsx,.xls" onChange="{{ card.onFileChange }}" style="display:none;" />
+                    <input type="file" accept=".xlsx,.xls" onChange="{{ card.onFileChange }}" style="display:none;">
                   </label>
                 </div>
 
@@ -684,7 +935,7 @@
 </div>
 
 </x-dc>
-<script type="text/x-dc" data-dc-script>
+<script type="text/x-dc" data-dc-script data-props="{&quot;accentTheme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;maroon&quot;,&quot;teal&quot;,&quot;navy&quot;],&quot;default&quot;:&quot;teal&quot;,&quot;tsType&quot;:&quot;'maroon' | 'teal' | 'navy'&quot;,&quot;section&quot;:&quot;รูปแบบ (Appearance)&quot;},&quot;density&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;comfortable&quot;,&quot;compact&quot;],&quot;default&quot;:&quot;comfortable&quot;,&quot;tsType&quot;:&quot;'comfortable' | 'compact'&quot;,&quot;section&quot;:&quot;รูปแบบ (Appearance)&quot;}}">
 
 class Component extends DCLogic {
   state = {
@@ -697,7 +948,182 @@ class Component extends DCLogic {
     importBusy: {},
     isMobile: false,
     cloudStatus: 'idle',
+    seedStatus: 'idle',
+    filterYear: 'all',
+    filterMonth: 'all',
   };
+
+  filterRows(rows) {
+    const fy = this.state.filterYear, fm = this.state.filterMonth;
+    return (rows || []).filter((r) =>
+      (fy === 'all' || String(r['Fiscal Year']) === String(fy)) &&
+      (fm === 'all' || String(r['Fiscal Month']) === String(fm))
+    );
+  }
+
+  // ---------- Excel export ----------
+  exportRowsToExcel(filename, sheetName, aoa) {
+    if (typeof XLSX === 'undefined') return;
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = (aoa[0] || []).map(() => ({ wch: 26 }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 28));
+    XLSX.writeFile(wb, filename);
+  }
+
+  exportChart(kind) {
+    const data = this.state.data;
+    if (!data || typeof XLSX === 'undefined') return;
+    const w = data.waterfall;
+    const num = (x) => (x === null || x === undefined ? '' : x);
+    const ec = (w.totalCostOfSales.current || 0) + (w.totalOperatingCosts.current || 0) + (w.depreciation.current || 0);
+    const ep = (w.totalCostOfSales.prior || 0) + (w.totalOperatingCosts.prior || 0) + (w.depreciation.prior || 0);
+    if (kind === 'revexp') {
+      this.exportRowsToExcel('รายได้-vs-ค่าใช้จ่าย.xlsx', 'RevVsExp', [
+        ['รายการ', 'งวดปัจจุบัน (บาท)', 'งวดก่อน (บาท)'],
+        ['รายได้รวม', w.totalTurnover.current, w.totalTurnover.prior],
+        ['  ต้นทุนค่ารักษาพยาบาล', w.totalCostOfSales.current, w.totalCostOfSales.prior],
+        ['  ค่าใช้จ่ายในการดำเนินงาน', w.totalOperatingCosts.current, w.totalOperatingCosts.prior],
+        ['  ค่าเสื่อมราคาและค่าตัดจำหน่าย', w.depreciation.current, w.depreciation.prior],
+        ['ค่าใช้จ่ายรวม', ec, ep],
+        ['กำไร(ขาดทุน)สุทธิ', w.profitPeriod.current, w.profitPeriod.prior],
+        ['อัตราค่าใช้จ่ายต่อรายได้ (%)', +(ec / w.totalTurnover.current * 100).toFixed(2), +(ep / w.totalTurnover.prior * 100).toFixed(2)],
+      ]);
+    } else if (kind === 'revbreak') {
+      const rows = [['หมวดรายได้ค่ารักษาพยาบาล', 'งวดปัจจุบัน', 'งวดก่อน', 'เปลี่ยนแปลง', '% เปลี่ยนแปลง']];
+      data.revenueCategories.forEach((c) => rows.push([c.name.replace('- ', ''), num(c.current), num(c.prior), num(c.changed), c.ratio != null ? +(c.ratio * 100).toFixed(1) : '']));
+      this.exportRowsToExcel('โครงสร้างรายได้.xlsx', 'RevenueBreakdown', rows);
+    } else if (kind === 'expbreak') {
+      const rows = [['หมวดค่าใช้จ่าย', 'กลุ่ม', 'งวดปัจจุบัน', 'งวดก่อน']];
+      (data.cogsCategories || []).forEach((c) => rows.push([c.name.replace('- ', ''), 'ต้นทุนค่ารักษาพยาบาล', num(c.current), num(c.prior)]));
+      (data.opexCategories || []).forEach((c) => rows.push([c.name, 'ค่าใช้จ่ายในการดำเนินงาน', num(c.current), num(c.prior)]));
+      this.exportRowsToExcel('โครงสร้างค่าใช้จ่าย.xlsx', 'ExpenseBreakdown', rows);
+    } else if (kind === 'monthly') {
+      const imp = this.state.imported.incomeStatement;
+      if (!imp || !imp.rows.length) return;
+      const rows = [['ปีงบประมาณ', 'เดือน', 'รายได้', 'ค่าใช้จ่าย', 'กำไร(ขาดทุน)สุทธิ']];
+      this.filterRows(imp.rows).slice().sort((a, b) => (a['Fiscal Year'] - b['Fiscal Year']) || (a['Fiscal Month'] - b['Fiscal Month']))
+        .forEach((r) => rows.push([r['Fiscal Year'], r['Fiscal Month'], num(r['Revenue']), num(r['Expense']), num(r['Net Income'])]));
+      this.exportRowsToExcel('แนวโน้มรายเดือน.xlsx', 'MonthlyTrend', rows);
+    } else if (kind === 'cashflow') {
+      const imp = this.state.imported.cashFlow;
+      if (!imp || !imp.rows.length) return;
+      const rows = [['ปีงบประมาณ', 'เดือน', 'ดำเนินงาน', 'ลงทุน', 'จัดหาเงิน', 'เงินสดต้นงวด', 'เงินสดปลายงวด']];
+      this.filterRows(imp.rows).slice().sort((a, b) => (a['Fiscal Year'] - b['Fiscal Year']) || (a['Fiscal Month'] - b['Fiscal Month']))
+        .forEach((r) => rows.push([r['Fiscal Year'], r['Fiscal Month'], num(r['Operating Activities']), num(r['Investing Activities']), num(r['Financing Activities']), num(r['Beginning Cash Balance']), num(r['Ending Cash Balance'])]));
+      this.exportRowsToExcel('งบกระแสเงินสด.xlsx', 'CashFlow', rows);
+    }
+  }
+
+  exportFinancialStatements() {
+    const data = this.state.data;
+    if (!data || typeof XLSX === 'undefined') return;
+    const wb = XLSX.utils.book_new();
+    const used = {};
+    const add = (name, aoa) => {
+      let nm = name.slice(0, 28); let i = 2;
+      while (used[nm]) { nm = (name.slice(0, 25) + ' ' + i); i++; }
+      used[nm] = true;
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = (aoa[0] || ['']).map(() => ({ wch: 28 }));
+      XLSX.utils.book_append_sheet(wb, ws, nm);
+    };
+    const w = data.waterfall;
+    const ec = (w.totalCostOfSales.current || 0) + (w.totalOperatingCosts.current || 0) + (w.depreciation.current || 0);
+    const ep = (w.totalCostOfSales.prior || 0) + (w.totalOperatingCosts.prior || 0) + (w.depreciation.prior || 0);
+    add('งบกำไรขาดทุน', [
+      [data.meta.entity],
+      ['งบกำไรขาดทุน (Statement of Income)'],
+      ['ที่มา: ' + data.meta.sourceFile + ' · หน่วย: บาท'],
+      [],
+      ['รายการ', 'งวดปัจจุบัน', 'งวดก่อน'],
+      ['รายได้ค่ารักษาพยาบาล', w.medicalRevenue.current, w.medicalRevenue.prior],
+      ['รายได้อื่น', w.otherIncome.current, w.otherIncome.prior],
+      ['รายได้ดอกเบี้ย', w.interestIncome.current, w.interestIncome.prior],
+      ['รวมรายได้', w.totalTurnover.current, w.totalTurnover.prior],
+      ['ต้นทุนค่ารักษาพยาบาล', w.totalCostOfSales.current, w.totalCostOfSales.prior],
+      ['ค่าใช้จ่ายในการดำเนินงาน', w.totalOperatingCosts.current, w.totalOperatingCosts.prior],
+      ['ค่าเสื่อมราคาและค่าตัดจำหน่าย', w.depreciation.current, w.depreciation.prior],
+      ['รวมค่าใช้จ่าย', ec, ep],
+      ['EBITDA', w.ebitda.current, w.ebitda.prior],
+      ['กำไร(ขาดทุน)สุทธิสำหรับงวด', w.profitPeriod.current, w.profitPeriod.prior],
+    ]);
+    const revRows = [['หมวดรายได้ค่ารักษาพยาบาล', 'งวดปัจจุบัน', 'งวดก่อน', 'เปลี่ยนแปลง']];
+    data.revenueCategories.forEach((c) => revRows.push([c.name.replace('- ', ''), c.current, c.prior, c.changed]));
+    add('โครงสร้างรายได้', revRows);
+    const expRows = [['หมวดค่าใช้จ่าย', 'กลุ่ม', 'งวดปัจจุบัน', 'งวดก่อน']];
+    (data.cogsCategories || []).forEach((c) => expRows.push([c.name.replace('- ', ''), 'ต้นทุนค่ารักษาพยาบาล', c.current, c.prior]));
+    (data.opexCategories || []).forEach((c) => expRows.push([c.name, 'ค่าใช้จ่ายในการดำเนินงาน', c.current, c.prior]));
+    add('โครงสร้างค่าใช้จ่าย', expRows);
+    const summ = [['หมายเหตุ', 'รายการ', 'จำนวนบัญชี', 'รวมงวดปัจจุบัน', 'รวมงวดก่อน']];
+    Object.entries(data.schedules).forEach(([k, s]) => summ.push([k, s.title, s.items.length, s.total ? s.total.current : '', s.total ? s.total.prior : '']));
+    add('หมายเหตุ (สรุป)', summ);
+    Object.entries(data.schedules).forEach(([k, s]) => {
+      const rows = [['รหัสบัญชี', 'ชื่อบัญชี', 'งวดปัจจุบัน', 'งวดก่อน', 'เปลี่ยนแปลง']];
+      s.items.forEach((it) => rows.push([it.accCode, it.accName, it.current, it.prior, it.changed]));
+      if (s.total) rows.push(['', s.total.label || 'รวม', s.total.current, s.total.prior, '']);
+      add('หมายเหตุ ' + k, rows);
+    });
+    // Imported statements, if available
+    const tb = this.state.imported.trialBalance;
+    if (tb && tb.rows.length && tb.errors.length === 0) {
+      const cols = Object.keys(tb.rows[0]);
+      add('งบทดลอง (นำเข้า)', [cols].concat(tb.rows.map((r) => cols.map((c) => r[c]))));
+    }
+    const nt = this.state.imported.notes;
+    if (nt && nt.rows.length && nt.errors.length === 0) {
+      const cols = Object.keys(nt.rows[0]);
+      add('หมายเหตุนำเข้า', [cols].concat(nt.rows.map((r) => cols.map((c) => r[c]))));
+    }
+    XLSX.writeFile(wb, 'งบการเงิน_ศูนย์การแพทย์ธรรมศาสตร์.xlsx');
+  }
+
+  buildRevExp() {
+    const w = this.state.data.waterfall;
+    const c = this.accent();
+    const ec = (w.totalCostOfSales.current || 0) + (w.totalOperatingCosts.current || 0) + (w.depreciation.current || 0);
+    const ep = (w.totalCostOfSales.prior || 0) + (w.totalOperatingCosts.prior || 0) + (w.depreciation.prior || 0);
+    const groups = [
+      { label: 'งวดปัจจุบัน', rev: w.totalTurnover.current, exp: ec, net: w.profitPeriod.current },
+      { label: 'งวดก่อน', rev: w.totalTurnover.prior, exp: ep, net: w.profitPeriod.prior },
+    ];
+    const maxV = Math.max(...groups.map((g) => Math.max(g.rev, g.exp))) || 1;
+    const W = 520, H = 230, PAD = 30, bottom = 40, plotH = H - PAD - bottom;
+    const yAt = (v) => PAD + (1 - v / maxV) * plotH;
+    const baseY = PAD + plotH;
+    const groupW = (W - 2 * PAD) / groups.length;
+    const barW = groupW * 0.26;
+    const bars = [], groupLabels = [];
+    groups.forEach((g, i) => {
+      const cx = PAD + i * groupW + groupW / 2;
+      const rx = cx - barW - 5, ex = cx + 5;
+      bars.push({ x: rx, y: yAt(g.rev), w: barW, h: baseY - yAt(g.rev), color: c.mid, valueStr: this.fmtMillion(g.rev), valueLabelStyle: 'position:absolute; left:' + (rx + barW / 2) + 'px; top:' + (yAt(g.rev) - 16) + 'px; transform:translateX(-50%); font:600 10.5px "IBM Plex Mono",monospace; color:#3a2e29; white-space:nowrap; pointer-events:none;' });
+      bars.push({ x: ex, y: yAt(g.exp), w: barW, h: baseY - yAt(g.exp), color: '#b6a89f', valueStr: this.fmtMillion(g.exp), valueLabelStyle: 'position:absolute; left:' + (ex + barW / 2) + 'px; top:' + (yAt(g.exp) - 16) + 'px; transform:translateX(-50%); font:600 10.5px "IBM Plex Mono",monospace; color:#3a2e29; white-space:nowrap; pointer-events:none;' });
+      groupLabels.push({ label: g.label, labelStyle: 'position:absolute; left:' + cx + 'px; top:' + (H - bottom + 6) + 'px; transform:translateX(-50%); font-size:12px; color:#6b5d55; white-space:nowrap; pointer-events:none;' });
+    });
+    return {
+      W, H, bars, groupLabels,
+      revColor: c.mid,
+      expRatioCurStr: (ec / w.totalTurnover.current * 100).toFixed(1) + '%',
+      expRatioPriorStr: (ep / w.totalTurnover.prior * 100).toFixed(1) + '%',
+      marginCurStr: (w.profitPeriod.current / w.totalTurnover.current * 100).toFixed(1) + '%',
+      marginPriorStr: (w.profitPeriod.prior / w.totalTurnover.prior * 100).toFixed(1) + '%',
+      netCurStr: this.fmtMillion(w.profitPeriod.current),
+      netPriorStr: this.fmtMillion(w.profitPeriod.prior),
+    };
+  }
+
+  uploadBaseline() {
+    if (!this.state.data) return;
+    this.setState({ seedStatus: 'saving' });
+    import('./firebase-config.js')
+      .then((fb) => fb.saveBaseline(this.state.data))
+      .then(() => this.setState({ seedStatus: 'done', cloudStatus: 'connected' }))
+      .catch((err) => {
+        console.warn('Baseline upload failed:', err);
+        this.setState({ seedStatus: 'error' });
+      });
+  }
 
   componentDidMount() {
     import('./financial-data.js').then((m) => {
@@ -985,6 +1411,71 @@ class Component extends DCLogic {
     };
   }
 
+  buildCashflow(rows) {
+    const sorted = [...rows].sort((a, b) => (a['Fiscal Year'] - b['Fiscal Year']) || (a['Fiscal Month'] - b['Fiscal Month']));
+    const n = (r, k) => parseFloat(r[k]) || 0;
+    const latest = sorted[sorted.length - 1];
+    const begin = n(latest, 'Beginning Cash Balance');
+    const op = n(latest, 'Operating Activities');
+    const inv = n(latest, 'Investing Activities');
+    const fin = n(latest, 'Financing Activities');
+    const end = n(latest, 'Ending Cash Balance');
+
+    // ---- Waterfall geometry ----
+    const c1 = begin, c2 = begin + op, c3 = begin + op + inv, c4 = begin + op + inv + fin;
+    const steps = [
+      { label: 'เงินสดต้นงวด', from: 0, to: begin, kind: 'total' },
+      { label: 'ดำเนินงาน', from: c1, to: c2, kind: op >= 0 ? 'up' : 'down' },
+      { label: 'ลงทุน', from: c2, to: c3, kind: inv >= 0 ? 'up' : 'down' },
+      { label: 'จัดหาเงิน', from: c3, to: c4, kind: fin >= 0 ? 'up' : 'down' },
+      { label: 'เงินสดปลายงวด', from: 0, to: end, kind: 'total' },
+    ];
+    const allY = [0, begin, c2, c3, c4, end];
+    const maxV = Math.max(...allY);
+    const minV = Math.min(...allY, 0);
+    const W = 720, H = 240, PAD = 30, bottomPad = 44;
+    const plotH = H - PAD - bottomPad;
+    const yAt = (v) => PAD + (maxV - v) / (maxV - minV || 1) * plotH;
+    const colW = (W - 2 * PAD) / steps.length;
+    const barW = colW * 0.58;
+    const colors = { total: this.accent().deep, up: '#1e7d43', down: '#b5453f' };
+    const waterfallBars = steps.map((s, i) => {
+      const yTop = yAt(Math.max(s.from, s.to));
+      const yBot = yAt(Math.min(s.from, s.to));
+      const x = PAD + i * colW + (colW - barW) / 2;
+      const cx = PAD + i * colW + colW / 2;
+      const labelY = H - bottomPad + 16;
+      return {
+        x, y: yTop, w: barW, h: Math.max(yBot - yTop, 2),
+        color: colors[s.kind],
+        label: s.label,
+        valueStr: this.fmtMillion(s.to - s.from === 0 ? s.to : (s.kind === 'total' ? s.to : (s.to - s.from))),
+        valueLabelStyle: 'position:absolute; left:' + cx + 'px; top:' + (yTop - 17) + 'px; transform:translateX(-50%); font:600 11px "IBM Plex Mono",monospace; color:#3a2e29; white-space:nowrap; pointer-events:none;',
+        catLabelStyle: 'position:absolute; left:' + cx + 'px; top:' + (labelY - 4) + 'px; transform:translateX(-50%); font-size:11px; color:#6b5d55; white-space:nowrap; pointer-events:none;',
+      };
+    });
+
+    const monthly = sorted.map((r) => ({
+      label: this.monthLabel(r['Fiscal Year'], r['Fiscal Month']),
+      begin: this.fmtBaht0(n(r, 'Beginning Cash Balance')),
+      op: this.fmtBaht0(n(r, 'Operating Activities')),
+      inv: this.fmtBaht0(n(r, 'Investing Activities')),
+      fin: this.fmtBaht0(n(r, 'Financing Activities')),
+      end: this.fmtBaht0(n(r, 'Ending Cash Balance')),
+    }));
+
+    return {
+      hasData: true,
+      latestLabel: this.monthLabel(latest['Fiscal Year'], latest['Fiscal Month']),
+      opStr: this.fmtMillion(op), opColor: this.changeColorStyle(op > 0),
+      invStr: this.fmtMillion(inv), invColor: this.changeColorStyle(inv > 0),
+      finStr: this.fmtMillion(fin), finColor: this.changeColorStyle(fin > 0),
+      endStr: this.fmtMillion(end),
+      netChangeStr: this.fmtMillion(op + inv + fin),
+      W, H, waterfallBars, monthly,
+    };
+  }
+
   monthLabel(y, m) {
     const names = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     return (names[parseInt(m, 10)] || m) + ' ' + y;
@@ -1052,6 +1543,21 @@ class Component extends DCLogic {
     };
   }
 
+  seedBtnFor(status) {
+    const map = {
+      idle: { label: '⬆ อัปโหลดข้อมูลตั้งต้นขึ้น Firebase', disabled: false, note: '' },
+      saving: { label: 'กำลังอัปโหลด...', disabled: true, note: '' },
+      done: { label: '✓ อัปโหลดข้อมูลตั้งต้นแล้ว', disabled: false, note: 'บันทึกข้อมูลงบการเงินตั้งต้นขึ้น Firestore (baseline/financialData) เรียบร้อย' },
+      error: { label: '⚠ อัปโหลดไม่สำเร็จ — ลองอีกครั้ง', disabled: false, note: 'ตรวจสอบว่าเปิด Firestore และเผยแพร่ Rules แล้ว' },
+    };
+    const m = map[status] || map.idle;
+    return {
+      label: m.label,
+      note: m.note,
+      style: 'flex:none; padding:10px 16px; border-radius:8px; border:1px solid ' + this.accent().primary + '; background:' + (status === 'done' ? '#e5f3ea' : '#fff') + '; color:' + this.accent().primary + '; font-size:12.5px; font-weight:600; cursor:' + (m.disabled ? 'default' : 'pointer') + '; white-space:nowrap;',
+    };
+  }
+
   cloudBadgeFor(status) {
     const map = {
       idle: { text: '☁ กำลังเชื่อมต่อ Firebase...', style: 'background:#f2ebe4; color:#8a7a72;' },
@@ -1067,8 +1573,25 @@ class Component extends DCLogic {
     return key === 'INC' || key === 'INC-0' || key === 'INC-1' || key === 'INC-2';
   }
 
+  accent() {
+    const themes = {
+      maroon: { deep: '#2b1416', primary: '#5c1a1e', mid: '#7a1f22', bright: '#a13a35', soft: '#e8b4ab', barLight: '#e4d4cf', navInactive: '#c9a9a5', tint: '#fbf2f0', tintBorder: '#f0dfdb', donut: ['#2b1416', '#5c1a1e', '#7a1f22', '#a13a35', '#c9645c', '#dd8f89', '#e8b4ab', '#f3d6d0'] },
+      teal:   { deep: '#0f2e2b', primary: '#12564f', mid: '#17756b', bright: '#2a9d8f', soft: '#a8ddd6', barLight: '#d3e8e4', navInactive: '#9cc4bd', tint: '#eff8f6', tintBorder: '#d6ebe7', donut: ['#0f2e2b', '#12564f', '#17756b', '#2a9d8f', '#5cbdb0', '#8ad3c9', '#b3e4dc', '#dcf2ee'] },
+      navy:   { deep: '#10203a', primary: '#1e3a5f', mid: '#2a5488', bright: '#3f77c0', soft: '#aecbe8', barLight: '#d5e1ef', navInactive: '#a5b8d2', tint: '#f0f5fb', tintBorder: '#d8e4f0', donut: ['#10203a', '#1e3a5f', '#2a5488', '#3f77c0', '#6b98d0', '#9bbce0', '#c1d6ee', '#e0eaf7'] },
+    };
+    return themes[this.props.accentTheme] || themes.maroon;
+  }
+
+  dens() {
+    const map = {
+      comfortable: { contentPad: '20px 20px 32px', contentPadMobile: '16px 14px 84px', gap: '16px', kpiPad: '18px 18px 16px', kpiValueSize: '24px' },
+      compact:     { contentPad: '12px 16px 26px', contentPadMobile: '10px 12px 78px', gap: '11px', kpiPad: '13px 14px 12px', kpiValueSize: '20px' },
+    };
+    return map[this.props.density] || map.comfortable;
+  }
+
   donutPalette() {
-    return ['#2b1416', '#5c1a1e', '#7a1f22', '#a13a35', '#c9645c', '#dd8f89', '#e8b4ab', '#f3d6d0'];
+    return this.accent().donut;
   }
 
   fmtMillionNum(n) {
@@ -1131,6 +1654,8 @@ class Component extends DCLogic {
     const data = this.state.data;
     const loaded = !!data;
     const tab = this.state.tab;
+    const c = this.accent();
+    const d = this.dens();
 
     const now = this.state.now || new Date();
     const generatedAtStr = now.toLocaleString('th-TH', {
@@ -1143,8 +1668,8 @@ class Component extends DCLogic {
         key: n.key, th: n.th, en: n.en,
         onClick: () => this.setState({ tab: n.key, drillKey: null }),
         rowStyle: 'display:flex; align-items:center; gap:12px; padding:11px 20px; cursor:pointer; ' +
-          (active ? 'background:rgba(255,255,255,0.12); border-right:3px solid #e8b4ab;' : 'border-right:3px solid transparent;'),
-        dotStyle: 'width:6px; height:6px; border-radius:50%; flex:none; background:' + (active ? '#e8b4ab' : 'rgba(255,255,255,0.25)') + ';',
+          (active ? 'background:rgba(255,255,255,0.12); border-right:3px solid ' + c.soft + ';' : 'border-right:3px solid transparent;'),
+        dotStyle: 'width:6px; height:6px; border-radius:50%; flex:none; background:' + (active ? c.soft : 'rgba(255,255,255,0.25)') + ';',
       };
     });
     const activeMeta = this.navMeta().find((n) => n.key === tab) || this.navMeta()[0];
@@ -1156,22 +1681,27 @@ class Component extends DCLogic {
         key: n.key, th: n.th,
         onClick: () => this.setState({ tab: n.key, drillKey: null }),
         wrapStyle: 'flex:0 0 auto; min-width:66px; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 6px; border-radius:8px; cursor:pointer; ' + (active ? 'background:rgba(255,255,255,0.12);' : ''),
-        iconStyle: 'width:18px; height:18px; border-radius:6px; background:' + (active ? '#e8b4ab' : 'rgba(255,255,255,0.25)') + ';',
-        labelStyle: 'font-size:9.5px; text-align:center; line-height:1.2; color:' + (active ? '#fff' : '#c9a9a5') + '; font-weight:' + (active ? '700' : '500') + ';',
+        iconStyle: 'width:18px; height:18px; border-radius:6px; background:' + (active ? c.soft : 'rgba(255,255,255,0.25)') + ';',
+        labelStyle: 'font-size:9.5px; text-align:center; line-height:1.2; color:' + (active ? '#fff' : c.navInactive) + '; font-weight:' + (active ? '700' : '500') + ';',
       };
     });
     const layout = {
       sidebarStyle: isMobile
         ? 'display:none;'
-        : 'width:248px; flex:none; color:#f3e9e7; display:flex; flex-direction:column; padding:24px 0; background-color:#2b1416;',
+        : 'width:248px; flex:none; color:#f3e9e7; display:flex; flex-direction:column; padding:24px 0; background-color:' + c.deep + ';',
+      sidebarBg: c.deep,
       bottomNavVisible: isMobile,
       bottomNavItems,
-      contentPadStyle: isMobile ? 'flex:1; padding:16px 14px 84px; overflow:auto;' : 'flex:1; padding:20px 20px 32px; overflow:auto;',
+      contentPadStyle: 'flex:1; overflow:auto; padding:' + (isMobile ? d.contentPadMobile : d.contentPad) + ';',
     };
 
     const base = {
       loaded,
       layout,
+      c: c,
+      gridGap: d.gap,
+      kpiPad: d.kpiPad,
+      kpiValueSize: d.kpiValueSize,
       generatedAtStr,
       navItems,
       activeTabLabelTh: activeMeta.th,
@@ -1185,8 +1715,20 @@ class Component extends DCLogic {
       isValidation: tab === 'validation',
       importCards: [],
       monthlyTrend: { hasData: false },
+      cfData: { hasData: false },
+      revExp: null,
+      filters: { hasMonthly: false, yearOptions: [], monthOptions: [], year: 'all', month: 'all', onYear: () => {}, onMonth: () => {}, isActive: false, onReset: () => {} },
+      onExportFinancials: () => this.exportFinancialStatements(),
+      exportRevExp: () => this.exportChart('revexp'),
+      exportRevBreak: () => this.exportChart('revbreak'),
+      exportExpBreak: () => this.exportChart('expbreak'),
+      exportMonthly: () => this.exportChart('monthly'),
+      exportCashflow: () => this.exportChart('cashflow'),
       bsFromTB: null,
       cloudBadge: this.cloudBadgeFor(this.state.cloudStatus),
+      seedBtn: this.seedBtnFor(this.state.seedStatus),
+      onUploadBaseline: () => this.uploadBaseline(),
+      importedNotes: [],
       meta: { currentPeriod: { th: '' }, priorPeriod: { th: '' } },
       hasDrill: false, drillTitle: '', drillSubtitle: '', drillItems: [], drillScheduleKey: '',
       closeDrill: () => this.setState({ drillKey: null }),
@@ -1222,8 +1764,8 @@ class Component extends DCLogic {
         valueStr: isPct ? this.fmtPct(cur) : this.fmtMillion(cur),
         changeStr: change === null ? 'N/A' : this.fmtPct(change),
         badgeStyle: this.badgeStyle(good),
-        currentBarStyle: 'flex:1; background:#7a1f22; border-radius:3px 3px 0 0; height:' + Math.max(curPct, 4) + '%;',
-        priorBarStyle: 'flex:1; background:#e4d4cf; border-radius:3px 3px 0 0; height:' + Math.max(priorPct, 4) + '%;',
+        currentBarStyle: 'flex:1; background:' + c.mid + '; border-radius:3px 3px 0 0; height:' + Math.max(curPct, 4) + '%;',
+        priorBarStyle: 'flex:1; background:' + c.barLight + '; border-radius:3px 3px 0 0; height:' + Math.max(priorPct, 4) + '%;',
       };
     };
     base.kpiCards = [
@@ -1307,7 +1849,7 @@ class Component extends DCLogic {
     base.revBars = [...data.revenueCategories].sort((a, b) => (b.current || 0) - (a.current || 0)).map((c) => ({
       name: c.name.replace('- ', ''),
       valueStr: this.fmtMillion(c.current),
-      barStyle: 'height:100%; border-radius:5px; background:#7a1f22; width:' + Math.max((c.current || 0) / maxRevVal * 100, 2) + '%;',
+      barStyle: 'height:100%; border-radius:5px; background:' + this.accent().mid + '; width:' + Math.max((c.current || 0) / maxRevVal * 100, 2) + '%;',
       onClick: () => this.setState({ drillKey: 'revcat::' + c.name }),
     }));
 
@@ -1393,6 +1935,12 @@ class Component extends DCLogic {
     base.importCards = defs.map((def) => {
       const imp = this.state.imported[def.key];
       const busy = !!this.state.importBusy[def.key];
+      // Canonical column order: template columns first, then any extra columns from the file — so preview cells always align with headers.
+      let previewCols = def.columns.map((col) => col.key);
+      if (imp && imp.rows.length) {
+        const extra = Object.keys(imp.rows[0]).filter((k) => !previewCols.includes(k));
+        previewCols = previewCols.concat(extra);
+      }
       return {
         key: def.key,
         titleTh: def.titleTh,
@@ -1412,11 +1960,23 @@ class Component extends DCLogic {
         statusBadgeStyle: this.badgeStyle(imp ? imp.errors.length === 0 : null),
         errors: imp ? imp.errors.slice(0, 8) : [],
         moreErrorsCount: imp && imp.errors.length > 8 ? imp.errors.length - 8 : 0,
-        previewCols: imp && imp.rows.length ? Object.keys(imp.rows[0]) : [],
-        previewRows: imp ? imp.rows.slice(0, 6).map((r) => Object.values(r).map((v) => String(v))) : [],
+        previewCols: previewCols,
+        previewRows: imp ? imp.rows.slice(0, 6).map((r) => previewCols.map((col) => String(r[col] ?? ''))) : [],
         onClear: () => this.clearImport(def.key),
       };
     });
+
+    // ---- Imported Notes to Financial Statements ----
+    const notesImp = this.state.imported.notes;
+    if (notesImp && notesImp.rows.length && notesImp.errors.length === 0) {
+      base.importedNotes = notesImp.rows.map((r) => ({
+        noteNumber: String(r['Note Number'] ?? ''),
+        accCode: String(r['Account Code'] ?? ''),
+        description: String(r['Description'] ?? ''),
+        amount: this.fmtBaht0(parseFloat(r['Amount']) || 0),
+        remark: String(r['Remark'] ?? ''),
+      }));
+    }
 
     // ---- Balance Sheet from imported Trial Balance ----
     const tbImp = this.state.imported.trialBalance;
@@ -1441,14 +2001,61 @@ class Component extends DCLogic {
           { label: 'หนี้สินไม่หมุนเวียน (Non-current Liabilities)', value: this.fmtBaht0(bs.nonCurrentLiabilities) },
           { label: 'ทุน/ส่วนของทุน (Fund Balance / Equity)', value: this.fmtBaht0(bs.equity) },
         ],
+        assetDonut: this.buildDonutCard('โครงสร้างสินทรัพย์', 'Asset composition', [
+          { name: 'สินทรัพย์หมุนเวียน', value: bs.currentAssets },
+          { name: 'สินทรัพย์ไม่หมุนเวียน', value: bs.nonCurrentAssets },
+        ]),
+        liabDonut: this.buildDonutCard('โครงสร้างหนี้สินและทุน', 'Liabilities & equity composition', [
+          { name: 'หนี้สินหมุนเวียน', value: bs.currentLiabilities },
+          { name: 'หนี้สินไม่หมุนเวียน', value: bs.nonCurrentLiabilities },
+          { name: 'ส่วนของทุน', value: bs.equity },
+        ]),
       };
     }
 
     // ---- Monthly Income trend from imported Income Statement ----
     const isImp = this.state.imported.incomeStatement;
     if (isImp && isImp.rows.length && isImp.errors.length === 0) {
-      base.monthlyTrend = this.buildMonthlyIncomeTrend(isImp.rows);
+      const fr = this.filterRows(isImp.rows);
+      if (fr.length) base.monthlyTrend = this.buildMonthlyIncomeTrend(fr);
     }
+
+    // ---- Cash Flow from imported data ----
+    const cfImp = this.state.imported.cashFlow;
+    if (cfImp && cfImp.rows.length && cfImp.errors.length === 0) {
+      const fr = this.filterRows(cfImp.rows);
+      if (fr.length) base.cfData = this.buildCashflow(fr);
+    }
+
+    // ---- Revenue vs Expense relationship chart (Executive) ----
+    base.revExp = this.buildRevExp();
+
+    // ---- Executive filters ----
+    const yearSet = new Set();
+    [this.state.imported.incomeStatement, this.state.imported.cashFlow, this.state.imported.trialBalance].forEach((imp) => {
+      if (imp && imp.rows) imp.rows.forEach((r) => { if (r['Fiscal Year'] !== '' && r['Fiscal Year'] != null) yearSet.add(String(r['Fiscal Year'])); });
+    });
+    const years = Array.from(yearSet).sort();
+    const monthNames = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    base.filters = {
+      hasMonthly: years.length > 0,
+      yearOptions: [{ value: 'all', label: 'ทุกปี' }].concat(years.map((y) => ({ value: y, label: y }))),
+      monthOptions: [{ value: 'all', label: 'ทุกเดือน' }].concat(monthNames.map((m, i) => ({ value: String(i + 1), label: m }))),
+      year: this.state.filterYear,
+      month: this.state.filterMonth,
+      onYear: (e) => this.setState({ filterYear: e.target.value }),
+      onMonth: (e) => this.setState({ filterMonth: e.target.value }),
+      isActive: this.state.filterYear !== 'all' || this.state.filterMonth !== 'all',
+      onReset: () => this.setState({ filterYear: 'all', filterMonth: 'all' }),
+    };
+
+    // ---- Export handlers ----
+    base.onExportFinancials = () => this.exportFinancialStatements();
+    base.exportRevExp = () => this.exportChart('revexp');
+    base.exportRevBreak = () => this.exportChart('revbreak');
+    base.exportExpBreak = () => this.exportChart('expbreak');
+    base.exportMonthly = () => this.exportChart('monthly');
+    base.exportCashflow = () => this.exportChart('cashflow');
 
     // ---- Validation ----
     base.validationRows = data.validation.map((v) => ({
